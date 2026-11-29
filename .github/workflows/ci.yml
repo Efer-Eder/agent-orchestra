@@ -32,6 +32,13 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Página pública sem comentários
+        shell: bash
+        run: |
+          if grep -nE '<!--|/\*|^[[:space:]]*//' site/index.html; then
+            echo '::error::Comment in site/index.html: the page is served as is and would show up in the browser inspector.'
+            exit 1
+          fi
 
   tauri-shell:
     name: Tauri shell (windows-latest)
