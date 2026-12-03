@@ -6,832 +6,502 @@
     <title>Agent Orchestra · efer.online</title>
     <meta
       name="description"
-      content="App desktop local-first e open source para coordenar agentes de IA (Planner, Builder, Reviewer) com aprovação humana antes de qualquer execução. Tauri 2, React e TypeScript."
+      content="App desktop local-first e open source para coordenar agentes de IA (Planner, Builder, Reviewer) com aprovação humana antes de qualquer alteração. Tauri 2, React e TypeScript."
     />
-    <meta name="color-scheme" content="dark" />
+    <meta name="ponto-pagina" content="Agent Orchestra" />
+    <meta
+      name="ponto-ola"
+      content="Aqui é o Agent Orchestra: três agentes de IA que planejam, propõem e revisam, e um portão que só você abre. Quer testar a demo?"
+    />
     <meta property="og:title" content="Agent Orchestra" />
     <meta
       property="og:description"
-      content="Planner divide, Builder propõe diffs, Reviewer confere. Nada roda sem a sua aprovação. Open source, MIT."
+      content="Planner divide, Builder propõe diffs, Reviewer confere. Nada é gravado sem a sua aprovação. Open source, MIT."
     />
     <meta property="og:url" content="https://efer.online/projeto/agent-orchestra/" />
     <link rel="canonical" href="https://efer.online/projeto/agent-orchestra/" />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237377F0'/%3E%3Cpath d='M13 22V10l9-2v11' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='10.5' cy='22' r='2.6' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='19.5' cy='19' r='2.6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230066CC'/%3E%3Cpath d='M13 22V10l9-2v11' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='10.5' cy='22' r='2.6' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='19.5' cy='19' r='2.6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
     />
+    <link rel="stylesheet" href="aluminio.css" />
     <style>
       :root {
-        --bg: #0b0c0e;
-        --surface-1: #111215;
-        --surface-2: #16171b;
-        --surface-3: #1c1d22;
-        --border: rgba(255, 255, 255, 0.08);
-        --border-subtle: rgba(255, 255, 255, 0.05);
-        --border-strong: rgba(255, 255, 255, 0.14);
-        --text-1: #edeef0;
-        --text-2: #a0a3ab;
-        --text-3: #6c707a;
-        --accent: #7377f0;
-        --accent-hover: #8487f3;
-        --accent-press: #6266e0;
-        --accent-subtle: rgba(115, 119, 240, 0.14);
-        --accent-text: #a9abf7;
-        --success: #4cb782;
-        --warning: #d9a54a;
-        --danger: #e0646a;
-        --info: #5e9edb;
-        --orchestra: #8b7cff;
-        --planner: #4fb6ff;
-        --builder: #ffb547;
-        --reviewer: #5fd08f;
-        --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px rgba(115, 119, 240, 0.65);
-        --mono: 'Geist Mono', ui-monospace, 'SF Mono', Consolas, monospace;
-        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-        color-scheme: dark;
+        --planner: #0a84ff;
+        --builder: #ff9f0a;
+        --reviewer: #30a46c;
+        --orchestra: #7377f0;
       }
-      * {
-        box-sizing: border-box;
-      }
-      html {
-        scroll-behavior: smooth;
-      }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--text-1);
-        font:
-          400 14px/22px 'Geist',
-          Inter,
-          system-ui,
-          -apple-system,
-          'Segoe UI',
-          sans-serif;
-        -webkit-font-smoothing: antialiased;
-      }
-      a {
-        color: inherit;
-      }
-      :focus-visible {
-        outline: none;
-        box-shadow: var(--focus-ring);
-        border-radius: 4px;
-      }
-      .skip {
-        position: absolute;
-        left: -9999px;
-      }
-      .skip:focus {
-        left: 16px;
-        top: 12px;
-        z-index: 20;
-        background: var(--surface-2);
-        padding: 8px 12px;
-        border-radius: 8px;
-      }
-      .wrap {
-        max-width: 1120px;
-        margin: 0 auto;
-        padding: 0 24px;
-      }
-      svg.i {
-        width: 16px;
-        height: 16px;
-        stroke: currentColor;
-        fill: none;
-        stroke-width: 1.5;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        flex: none;
-      }
-      .mono {
-        font-family: var(--mono);
-        font-variant-numeric: tabular-nums;
-      }
-
-      header.nav {
-        position: sticky;
-        top: 0;
-        z-index: 10;
-        background: rgba(11, 12, 14, 0.8);
-        backdrop-filter: blur(8px);
-        border-bottom: 1px solid var(--border);
-      }
-      header.nav .wrap {
-        height: 56px;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-      }
-      .brand {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        text-decoration: none;
-        font-weight: 600;
-      }
-      .mark {
-        position: relative;
-        width: 24px;
-        height: 24px;
-        display: grid;
-        place-items: center;
-        border-radius: 6px;
-        background: var(--surface-2);
-        border: 1px solid var(--border);
-        font-weight: 600;
-        font-size: 13px;
-      }
-      .mark::after {
-        content: '';
-        position: absolute;
-        right: 4px;
-        bottom: 4px;
-        width: 4px;
-        height: 4px;
-        border-radius: 50%;
-        background: var(--accent);
-      }
-      .crumb {
-        color: var(--text-3);
-        font-size: 13px;
-      }
-      .crumb b {
-        color: var(--text-2);
-        font-weight: 500;
-      }
-      .nav-links {
-        margin-left: auto;
-        display: flex;
-        align-items: center;
-        gap: 20px;
-        font-size: 13px;
-        font-weight: 500;
-      }
-      .nav-links a {
-        color: var(--text-2);
-        text-decoration: none;
-      }
-      .nav-links a:hover {
-        color: var(--text-1);
-      }
-      .icon-btn {
-        width: 32px;
-        height: 32px;
-        display: grid;
-        place-items: center;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        background: var(--surface-2);
-      }
-
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        height: 36px;
-        padding: 0 14px;
-        border-radius: 8px;
-        font: 500 13px/1 inherit;
-        font-family: inherit;
-        text-decoration: none;
-        border: 1px solid transparent;
-        cursor: pointer;
-        transition:
-          background 120ms,
-          border-color 120ms,
-          color 120ms;
-      }
-      .btn:active {
-        transform: translateY(1px);
-      }
-      .btn.primary {
-        background: var(--accent);
-        color: #fff;
-      }
-      .btn.primary:hover {
-        background: var(--accent-hover);
-      }
-      .btn.secondary {
-        background: var(--surface-2);
-        border-color: var(--border-strong);
-        color: var(--text-1);
-      }
-      .btn.secondary:hover {
-        background: #1d1e23;
-      }
-      .badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        height: 20px;
-        padding: 0 8px;
-        border-radius: 4px;
-        font: 500 12px/1 var(--mono);
-        background: var(--surface-2);
-        border: 1px solid var(--border);
-        color: var(--text-2);
-      }
-      .badge.warn {
-        background: rgba(217, 165, 74, 0.14);
-        border-color: transparent;
-        color: var(--warning);
-      }
-      .dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: currentColor;
-      }
-
       .hero {
-        padding: 96px 0 56px;
+        padding-bottom: 56px;
       }
-      .eyebrow {
+      .badges {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
+        justify-content: center;
         margin-bottom: 24px;
       }
-      h1 {
-        margin: 0;
-        font-size: 52px;
-        line-height: 56px;
-        letter-spacing: -0.035em;
-        font-weight: 600;
-      }
-      .lead {
-        max-width: 720px;
-        margin: 20px 0 0;
-        font-size: 17px;
-        line-height: 28px;
-        letter-spacing: -0.005em;
-        color: var(--text-2);
-      }
-      .lead strong {
-        color: var(--text-1);
-        font-weight: 500;
-      }
-      .ctas {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 32px;
-      }
       .index {
-        margin-top: 24px;
         display: flex;
         flex-wrap: wrap;
-        gap: 4px 20px;
-        font: 400 12px/16px var(--mono);
-        color: var(--text-3);
+        gap: 6px 20px;
+        justify-content: center;
+        margin-top: 20px;
+        font: 400 12px/1.4 var(--mono);
+        color: var(--ink-3);
+      }
+      .sec-head {
+        max-width: 720px;
+        margin-bottom: 48px;
+      }
+      .sec-head p {
+        margin: 16px 0 0;
+        color: var(--ink-2);
+      }
+      .sec-dark .sec-head p {
+        color: var(--ink-2);
+      }
+      .sec-head .eyebrow {
+        margin: 0 0 12px;
+      }
+      .mono {
+        font-size: 0.9em;
       }
 
       .preview {
         margin-top: 56px;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        background: var(--surface-1);
-        padding: 8px;
+        text-align: left;
       }
       .win {
-        border-radius: 8px;
+        border-radius: 22px;
         overflow: hidden;
-        background: #262624;
-        color: #eceae4;
-        font-size: 12.5px;
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: var(--surface);
+        box-shadow:
+          0 24px 70px rgb(0 0 0 / 0.14),
+          0 2px 8px rgb(0 0 0 / 0.08),
+          inset 0 0 0 0.5px var(--line);
       }
       .win-bar {
-        height: 32px;
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 0 12px;
-        background: #1d1d1b;
-        border-bottom: 1px solid #3b3a37;
-        font: 500 12px/1 var(--mono);
-        color: #95928a;
+        height: 40px;
+        padding: 0 16px;
+        background: #ebebef;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-2);
+      }
+      .win-bar::before {
+        content: '';
+        width: 36px;
+        height: 10px;
+        background: radial-gradient(circle 5px at 5px 5px, #ff5f57 98%, transparent) 0 0 / 12px 10px
+          repeat-x;
+        margin-right: 6px;
       }
       .win-bar .chip {
         margin-left: auto;
+        background: rgb(0 0 0 / 0.06);
+        height: 22px;
         font-size: 11px;
-        border: 1px solid #3b3a37;
-        border-radius: 4px;
-        padding: 3px 6px;
       }
       .win-body {
         display: grid;
-        grid-template-columns: 200px minmax(0, 1fr) 220px;
-        height: 380px;
+        grid-template-columns: 200px minmax(0, 1fr) 190px;
+        min-height: 360px;
       }
       .w-side {
-        background: #1d1d1b;
-        border-right: 1px solid #3b3a37;
-        padding: 12px 8px;
-        display: flex;
-        flex-direction: column;
+        background: #f0f0f3;
+        padding: 14px 10px;
+        font-size: 12px;
+        display: grid;
         gap: 2px;
+        align-content: start;
       }
-      .w-nav {
-        padding: 6px 8px;
-        border-radius: 6px;
-        color: #c3c0b7;
-      }
-      .w-nav.on {
-        background: #3c3c38;
-        color: #eceae4;
-      }
-      .w-group {
-        margin: 12px 8px 4px;
-        font-size: 11px;
-        color: #95928a;
-        font-weight: 600;
-      }
+      .w-nav,
       .w-sess {
+        padding: 7px 10px;
+        border-radius: 999px;
+        color: var(--ink-2);
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 6px 8px;
-        border-radius: 6px;
-        color: #c3c0b7;
         white-space: nowrap;
         overflow: hidden;
+        text-overflow: ellipsis;
       }
+      .w-nav.on,
       .w-sess.on {
-        background: #3c3c38;
-        color: #eceae4;
+        background: #fff;
+        color: var(--ink);
+        font-weight: 600;
+        box-shadow: 0 1px 4px rgb(0 0 0 / 0.08);
+      }
+      .w-group {
+        margin: 12px 10px 4px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink-3);
       }
       .w-sess i {
-        width: 6px;
-        height: 6px;
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
         flex: none;
       }
       .w-main {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
+        padding: 16px 20px;
+        display: grid;
+        gap: 14px;
+        align-content: start;
+        font-size: 12.5px;
       }
       .w-head {
-        height: 40px;
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 0 16px;
-        border-bottom: 1px solid #3b3a37;
+        gap: 10px;
         font-weight: 600;
-      }
-      .w-head {
-        white-space: nowrap;
-        overflow: hidden;
+        font-size: 13.5px;
       }
       .w-head .st {
-        flex: none;
+        margin-left: auto;
         font-size: 11px;
         font-weight: 600;
-        padding: 2px 8px;
-        border-radius: 99px;
-        background: #3e2f17;
-        color: #f2b45a;
-      }
-      .w-feed {
-        flex: 1;
-        padding: 16px;
-        display: grid;
-        gap: 12px;
-        align-content: start;
-        overflow: hidden;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #fdeadf;
+        color: var(--orange);
       }
       .w-user {
         justify-self: end;
         max-width: 80%;
-        background: #33332f;
-        border: 1px solid #3b3a37;
-        border-radius: 10px;
-        padding: 8px 12px;
-        line-height: 1.45;
+        background: var(--blue);
+        color: #fff;
+        padding: 9px 14px;
+        border-radius: 18px 18px 4px 18px;
       }
       .w-turn {
-        display: grid;
-        grid-template-columns: 24px 1fr;
+        display: flex;
         gap: 10px;
+      }
+      .w-turn p {
+        margin: 2px 0 0;
+        color: var(--ink-2);
       }
       .av {
         width: 24px;
         height: 24px;
         border-radius: 50%;
-        background: radial-gradient(
-          circle at 30% 25%,
-          color-mix(in srgb, var(--h) 72%, #fff),
-          var(--h) 55%,
-          color-mix(in srgb, var(--h) 60%, #000)
-        );
-      }
-      .w-turn b {
-        font-weight: 600;
-        font-size: 12px;
-      }
-      .w-turn p {
-        margin: 2px 0 0;
-        color: #c3c0b7;
-        line-height: 1.45;
+        flex: none;
+        background: var(--h, var(--orchestra));
       }
       .w-card {
-        margin-top: 8px;
-        border: 1px solid #3b3a37;
-        border-radius: 10px;
-        background: #2d2d2a;
-        overflow: hidden;
+        margin-top: 6px;
+        background: var(--bg);
+        border-radius: 14px;
+        padding: 12px 14px;
       }
       .w-card ol {
-        margin: 0;
-        padding: 10px 12px 10px 30px;
-        display: grid;
-        gap: 4px;
+        margin: 0 0 10px;
+        padding-left: 18px;
+        color: var(--ink-2);
       }
       .w-approve {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 8px 10px;
-        border-top: 1px solid #3b3a37;
-        background: #33332f;
-        color: #c3c0b7;
-        font-size: 11.5px;
+        flex-wrap: wrap;
       }
       .w-approve .why {
         flex: 1;
+        min-width: 140px;
+        font-size: 11.5px;
+        color: var(--ink-3);
       }
       .w-btn {
-        border-radius: 6px;
-        padding: 4px 9px;
-        border: 1px solid #3b3a37;
-        background: #2d2d2a;
-        color: #eceae4;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #fff;
         font-weight: 500;
+        box-shadow: inset 0 0 0 0.5px var(--line);
       }
       .w-btn.pri {
-        background: #8b7cff;
-        border-color: transparent;
-        color: #15121f;
-      }
-      .w-composer {
-        margin: 0 16px 14px;
-        border: 1px solid #3b3a37;
-        background: #2d2d2a;
-        border-radius: 14px;
-        padding: 10px 12px;
-        color: #95928a;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .w-composer .send {
-        margin-left: auto;
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        background: #8b7cff;
+        background: var(--blue);
+        color: #fff;
       }
       .w-right {
-        border-left: 1px solid #3b3a37;
-        background: #1d1d1b;
-        padding: 12px;
+        background: #f7f7f9;
+        padding: 14px;
         display: grid;
         gap: 14px;
         align-content: start;
+        font-size: 12px;
       }
-      .w-sec h6 {
+      .w-right h6 {
         margin: 0 0 6px;
         font-size: 11px;
-        color: #95928a;
+        color: var(--ink-3);
         font-weight: 600;
       }
       .w-kv {
         display: flex;
         justify-content: space-between;
         gap: 8px;
-        color: #c3c0b7;
-        padding: 2px 0;
-      }
-      .w-kv span:last-child {
-        color: #eceae4;
-      }
-      .w-bar {
-        height: 5px;
-        border-radius: 99px;
-        background: #3c3c38;
-        overflow: hidden;
-      }
-      .w-bar i {
-        display: block;
-        width: 21%;
-        height: 100%;
-        background: #8b7cff;
+        color: var(--ink-2);
       }
       .w-agent {
         display: flex;
         align-items: center;
         gap: 8px;
         padding: 3px 0;
-        color: #eceae4;
-      }
-      .w-agent .av {
-        width: 18px;
-        height: 18px;
       }
       .w-agent small {
         margin-left: auto;
-        color: #95928a;
+        color: var(--ink-3);
+      }
+      .w-agent .av {
+        width: 16px;
+        height: 16px;
+      }
+      @media (max-width: 860px) {
+        .win-body {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .w-side,
+        .w-right {
+          display: none;
+        }
       }
 
-      section {
-        padding: 96px 0 0;
-      }
-      .sec-head {
-        max-width: 720px;
-        margin-bottom: 24px;
-      }
-      .sec-head .eyebrow-mono {
-        font: 500 12px/16px var(--mono);
-        color: var(--text-3);
-        letter-spacing: 0.02em;
-      }
-      h2 {
-        margin: 8px 0 0;
-        font-size: 24px;
-        line-height: 32px;
-        letter-spacing: -0.02em;
-        font-weight: 600;
-      }
-      .sec-head p {
-        margin: 8px 0 0;
-        color: var(--text-2);
-      }
       .flow {
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 12px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
       }
       .step {
-        background: var(--surface-1);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 20px;
-        position: relative;
-      }
-      .step.gate {
-        border-color: rgba(115, 119, 240, 0.45);
-        background: linear-gradient(var(--accent-subtle), var(--accent-subtle)), var(--surface-1);
+        background: var(--surface);
+        border-radius: var(--r-inner);
+        padding: 24px;
       }
       .step .n {
-        font: 500 12px/16px var(--mono);
-        color: var(--text-3);
+        font: 500 12px/1 var(--mono);
+        color: var(--ink-3);
+        margin-bottom: 12px;
       }
       .step h3 {
-        margin: 12px 0 0;
-        font-size: 15px;
-        line-height: 20px;
+        margin: 0 0 8px;
+        font-size: 19px;
         font-weight: 600;
         display: flex;
         align-items: center;
         gap: 8px;
       }
+      .step h3 .av {
+        width: 14px;
+        height: 14px;
+      }
+      .step h3 svg {
+        width: 18px;
+        height: 18px;
+      }
       .step p {
-        margin: 6px 0 0;
-        color: var(--text-2);
-        font-size: 13px;
-        line-height: 20px;
+        margin: 0;
+        color: var(--ink-2);
+        font-size: 15px;
       }
-      .step code {
-        font: 400 12px/16px var(--mono);
-        color: var(--accent-text);
+      .step.gate {
+        box-shadow: inset 0 0 0 1.5px var(--blue);
       }
-      .grid2 {
+      .step.gate h3 {
+        color: var(--blue);
+      }
+      .note {
+        margin-top: 24px;
+        padding: 20px 24px;
+        border-radius: var(--r-inner);
+        background: var(--surface);
+        color: var(--ink-2);
+        font-size: 15px;
+      }
+      .note b {
+        color: var(--ink);
+      }
+      .section:not(.alt):not(.sec-dark) .note,
+      .section:not(.alt):not(.sec-dark) .step {
+        background: var(--surface);
+      }
+      .section.alt .step,
+      .section.alt .note {
+        background: var(--bg);
+      }
+      .sec-dark .note {
+        background: #2c2c2e;
+      }
+
+      .checks {
+        list-style: none;
+        margin: 20px 0 0;
+        padding: 0;
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .checks li {
+        display: flex;
         gap: 12px;
+        align-items: flex-start;
+        color: var(--ink-2);
+        font-size: 15px;
+      }
+      .checks li b {
+        color: var(--ink);
+      }
+      .checks svg {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        margin-top: 3px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .checks.ok svg {
+        color: var(--green);
+      }
+      .checks.todo svg {
+        color: var(--ink-3);
+      }
+      .i {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
       .grid3 {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
+        gap: 20px;
       }
-      .card {
-        background: var(--surface-1);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 24px;
+      @media (max-width: 834px) {
+        .grid3,
+        .flow {
+          grid-template-columns: 1fr;
+        }
       }
-      .card h3 {
-        margin: 0;
-        font-size: 15px;
-        line-height: 20px;
-        font-weight: 600;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .card p {
-        margin: 8px 0 0;
-        color: var(--text-2);
+      .grid3 .card {
+        padding: 32px;
       }
       .tile-icon {
-        width: 32px;
-        height: 32px;
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
         display: grid;
         place-items: center;
-        border-radius: 8px;
-        background: var(--surface-2);
-        border: 1px solid var(--border);
-        color: var(--text-2);
+        background: var(--blue-wash);
+        color: var(--blue);
         margin-bottom: 16px;
       }
-      ul.list {
-        list-style: none;
-        margin: 12px 0 0;
-        padding: 0;
-        display: grid;
-        gap: 10px;
+      .grid3 .card p {
+        color: var(--ink-2);
+        font-size: 15px;
+        margin: 8px 0 0;
       }
-      ul.list li {
-        display: grid;
-        grid-template-columns: 16px 1fr;
-        gap: 10px;
-        color: var(--text-2);
-      }
-      ul.list li svg {
-        margin-top: 3px;
-      }
-      ul.list.ok svg {
-        color: var(--success);
-      }
-      ul.list.todo svg {
-        color: var(--text-3);
-      }
-      ul.list li b {
-        color: var(--text-1);
-        font-weight: 500;
-      }
-      .code {
-        margin-top: 12px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background: var(--surface-2);
+
+      .code-card {
+        border-radius: var(--r-inner);
         overflow: hidden;
+        background: #2c2c2e;
       }
       .code-head {
-        height: 32px;
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 0 8px 0 12px;
-        border-bottom: 1px solid var(--border-subtle);
+        padding: 10px 16px;
         font: 500 12px/1 var(--mono);
-        color: var(--text-3);
+        color: var(--ink-2);
       }
-      .copy {
+      .code-head .copy {
         margin-left: auto;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        height: 24px;
-        padding: 0 8px;
-        border-radius: 6px;
-        border: 1px solid var(--border);
-        background: transparent;
-        color: var(--text-2);
-        font: 500 12px/1 var(--mono);
-        cursor: pointer;
       }
-      .copy:hover {
-        color: var(--text-1);
-        border-color: var(--border-strong);
+      .code-card pre.code {
+        border-radius: 0;
+        background: #1d1d1f;
       }
-      .copy.done {
-        color: var(--success);
-      }
-      pre {
-        margin: 0;
-        padding: 14px 16px;
-        overflow-x: auto;
-        font: 400 13px/22px var(--mono);
-        color: var(--text-1);
-      }
-      pre .c {
-        color: var(--text-3);
+      pre.code .c {
+        color: #86868b;
       }
       .tree {
         margin: 0;
-        padding: 0;
-        overflow-x: auto;
-        font: 400 13px/22px var(--mono);
-        color: var(--text-2);
-      }
-      .tree b {
-        color: var(--text-1);
-        font-weight: 500;
+        font: 400 13.5px/1.7 var(--mono);
+        letter-spacing: 0;
+        overflow: auto;
+        color: var(--ink);
       }
       .tree span {
-        color: var(--text-3);
-      }
-      .note {
-        margin-top: 12px;
-        padding: 12px 16px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        background: var(--surface-2);
-        color: var(--text-2);
-        font-size: 13px;
-        line-height: 20px;
-      }
-      .note b {
-        color: var(--text-1);
-        font-weight: 500;
+        color: var(--ink-2);
       }
       .links {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 16px;
-      }
-      footer {
-        margin-top: 96px;
-        border-top: 1px solid var(--border);
-      }
-      footer .wrap {
-        min-height: 64px;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px 24px;
-        font-size: 13px;
-        color: var(--text-3);
-        padding-top: 16px;
-        padding-bottom: 16px;
-      }
-      footer a {
-        color: var(--text-2);
-        text-decoration: none;
-      }
-      footer a:hover {
-        color: var(--text-1);
-      }
-      footer .sp {
-        flex: 1;
+        gap: 12px;
       }
 
       .gh {
         display: grid;
         grid-template-columns: repeat(12, minmax(0, 1fr));
-        gap: 12px;
+        gap: 16px;
       }
       .gh .card {
         min-width: 0;
+        padding: 28px;
       }
       .gh-stats {
         grid-column: span 12;
         display: grid;
         grid-template-columns: repeat(6, minmax(0, 1fr));
-        padding: 0;
-        overflow: hidden;
+        padding: 0 !important;
       }
       .gh-stat {
-        padding: 20px 24px;
-        border-right: 1px solid var(--border-subtle);
+        padding: 24px;
+        border-right: 0.5px solid var(--line);
+        color: var(--ink);
         text-decoration: none;
-        transition: background 120ms;
+        transition: background-color 0.16s;
       }
       .gh-stat:last-child {
         border-right: 0;
       }
       a.gh-stat:hover {
-        background: var(--surface-hover, rgba(255, 255, 255, 0.035));
+        background: rgb(0 0 0 / 0.03);
+        text-decoration: none;
       }
       .gh-stat .k {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font: 500 12px/16px var(--mono);
-        color: var(--text-3);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-2);
       }
       .gh-stat .v {
         margin-top: 8px;
-        font: 500 24px/32px var(--mono);
-        font-variant-numeric: tabular-nums;
+        font: 600 26px/32px var(--font);
         letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
       }
       .gh-stat .s {
         margin-top: 2px;
         font-size: 12px;
-        color: var(--text-3);
+        color: var(--ink-3);
       }
       .gh-commits {
         grid-column: span 7;
@@ -839,7 +509,7 @@
       .gh-side {
         grid-column: span 5;
         display: grid;
-        gap: 12px;
+        gap: 16px;
         align-content: start;
       }
       .gh-head {
@@ -850,15 +520,12 @@
       }
       .gh-head h3 {
         margin: 0;
+        font-size: 19px;
+        font-weight: 600;
       }
       .gh-head a {
         margin-left: auto;
-        font: 500 12px/16px var(--mono);
-        color: var(--text-3);
-        text-decoration: none;
-      }
-      .gh-head a:hover {
-        color: var(--text-1);
+        font-size: 13px;
       }
       .gh-list {
         list-style: none;
@@ -866,7 +533,7 @@
         padding: 0;
       }
       .gh-list li {
-        border-top: 1px solid var(--border-subtle);
+        border-top: 0.5px solid var(--line);
       }
       .gh-list li:first-child {
         border-top: 0;
@@ -876,34 +543,36 @@
         grid-template-columns: 64px minmax(0, 1fr) auto;
         gap: 12px;
         align-items: baseline;
-        padding: 10px 0;
+        padding: 11px 0;
         text-decoration: none;
-        color: var(--text-2);
+        color: var(--ink);
+      }
+      .gh-row:hover {
+        text-decoration: none;
       }
       .gh-row:hover .msg {
-        color: var(--text-1);
+        color: var(--blue);
       }
       .gh-row .sha {
         font: 400 12px/20px var(--mono);
-        color: var(--accent-text);
+        color: var(--blue);
       }
       .gh-row .msg {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        color: var(--text-1);
-        transition: color 120ms;
+        transition: color 0.16s;
       }
       .gh-row .msg em {
         font-style: normal;
         font-family: var(--mono);
         font-size: 12px;
-        color: var(--text-3);
+        color: var(--ink-3);
         margin-right: 6px;
       }
       .gh-row time {
-        font: 400 12px/20px var(--mono);
-        color: var(--text-3);
+        font-size: 12px;
+        color: var(--ink-3);
         white-space: nowrap;
       }
       .gh-people {
@@ -916,10 +585,10 @@
         align-items: center;
         gap: 8px;
         height: 32px;
-        padding: 0 10px 0 4px;
+        padding: 0 12px 0 4px;
         border-radius: 999px;
-        border: 1px solid var(--border);
-        background: var(--surface-2);
+        background: var(--bg);
+        color: var(--ink);
         text-decoration: none;
         font-size: 13px;
       }
@@ -929,13 +598,13 @@
         border-radius: 50%;
       }
       .gh-person span {
-        font: 400 12px/1 var(--mono);
-        color: var(--text-3);
+        font-size: 12px;
+        color: var(--ink-3);
       }
       .gh-langs {
         display: flex;
         height: 8px;
-        border-radius: 2px;
+        border-radius: 99px;
         overflow: hidden;
         gap: 2px;
         margin-bottom: 12px;
@@ -944,8 +613,8 @@
         display: flex;
         flex-wrap: wrap;
         gap: 6px 16px;
-        font: 400 12px/16px var(--mono);
-        color: var(--text-2);
+        font-size: 12px;
+        color: var(--ink-2);
       }
       .gh-legend i {
         display: inline-block;
@@ -958,33 +627,33 @@
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background: var(--text-3);
+        background: var(--ink-3);
       }
       .ci-dot.success {
-        background: var(--success);
+        background: var(--green);
       }
       .ci-dot.failure {
-        background: var(--danger);
+        background: var(--red);
       }
       .ci-dot.running {
-        background: var(--warning);
+        background: var(--orange);
       }
       .gh-empty {
-        color: var(--text-3);
-        font-size: 13px;
-        padding: 6px 0;
+        color: var(--ink-3);
+        font-size: 14px;
+        padding: 8px 0;
       }
       .skel {
         display: inline-block;
         height: 12px;
         width: 60%;
-        border-radius: 2px;
-        background: var(--surface-3);
+        border-radius: 99px;
+        background: rgb(0 0 0 / 0.08);
       }
       .gh-foot {
         grid-column: span 12;
-        font: 400 12px/16px var(--mono);
-        color: var(--text-3);
+        font-size: 12px;
+        color: var(--ink-3);
       }
       @media (max-width: 1023px) {
         .gh-stats {
@@ -994,43 +663,28 @@
           border-right: 0;
         }
         .gh-stat:nth-child(-n + 3) {
-          border-bottom: 1px solid var(--border-subtle);
+          border-bottom: 0.5px solid var(--line);
         }
         .gh-commits,
         .gh-side {
           grid-column: span 12;
         }
-        .win-body {
-          grid-template-columns: 180px minmax(0, 1fr);
-        }
-        .w-right {
-          display: none;
-        }
-        .flow {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        .flow .step:last-child {
-          grid-column: span 2;
-        }
-        .grid3 {
-          grid-template-columns: 1fr 1fr;
-        }
       }
-      @media (max-width: 639px) {
+      @media (max-width: 560px) {
         .gh-stats {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-        .gh-stat {
-          padding: 16px;
-        }
         .gh-stat:nth-child(odd) {
-          border-right: 1px solid var(--border-subtle);
+          border-right: 0.5px solid var(--line);
         }
         .gh-stat:nth-child(even) {
           border-right: 0;
         }
+        .gh-stat:nth-child(3) {
+          border-right: 0.5px solid var(--line);
+        }
         .gh-stat:nth-child(-n + 4) {
-          border-bottom: 1px solid var(--border-subtle);
+          border-bottom: 0.5px solid var(--line);
         }
         .gh-row {
           grid-template-columns: 56px minmax(0, 1fr);
@@ -1038,249 +692,249 @@
         .gh-row time {
           display: none;
         }
-        .wrap {
-          padding: 0 16px;
-        }
-        .hero {
-          padding: 56px 0 40px;
-        }
-        h1 {
-          font-size: 36px;
-          line-height: 40px;
-        }
-        .lead {
-          font-size: 16px;
-          line-height: 26px;
-        }
-        h2 {
-          font-size: 20px;
-          line-height: 28px;
-        }
-        section {
-          padding-top: 64px;
-        }
-        .nav-links .anchor {
-          display: none;
-        }
-        .crumb {
-          display: none;
-        }
-        .win-body {
-          grid-template-columns: minmax(0, 1fr);
-          height: 340px;
-        }
-        .w-side {
-          display: none;
-        }
-        .flow,
-        .grid2,
-        .grid3 {
-          grid-template-columns: 1fr;
-        }
-        .flow .step:last-child {
-          grid-column: auto;
-        }
-        .card {
+        .gh .card {
           padding: 20px;
         }
       }
-      @media (prefers-reduced-motion: reduce) {
-        html {
-          scroll-behavior: auto;
-        }
-        * {
-          transition-duration: 0ms !important;
-        }
+      .copy.done {
+        color: var(--green);
       }
     </style>
   </head>
   <body>
-    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-      <defs>
-        <symbol id="i-github" viewBox="0 0 24 24">
-          <path
-            d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
-          />
-          <path d="M9 18c-4.51 2-5-2-7-2" />
-        </symbol>
-        <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9z" /></symbol>
-        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7" /></symbol>
-        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
-        <symbol id="i-circle" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9" stroke-dasharray="3 3" />
-        </symbol>
-        <symbol id="i-copy" viewBox="0 0 24 24">
-          <rect x="8" y="8" width="13" height="13" rx="2" />
-          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-        </symbol>
-        <symbol id="i-lock" viewBox="0 0 24 24">
-          <rect x="3" y="11" width="18" height="11" rx="2" />
-          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-        </symbol>
-        <symbol id="i-shield" viewBox="0 0 24 24">
-          <path
-            d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
-          />
-        </symbol>
-        <symbol id="i-plug" viewBox="0 0 24 24">
-          <path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z" />
-        </symbol>
-        <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8" /></symbol>
-        <symbol id="i-monitor" viewBox="0 0 24 24">
-          <rect x="2" y="3" width="20" height="14" rx="2" />
-          <path d="M8 21h8M12 17v4" />
-        </symbol>
-      </defs>
-    </svg>
+    <a class="skip btn glass" href="#conteudo">Pular para o conteúdo</a>
 
-    <header class="nav">
-      <div class="wrap">
-        <a class="brand" href="/"><span class="mark">e</span>efer.online</a>
-        <span class="crumb">/ projeto / <b>agent-orchestra</b></span>
-        <nav class="nav-links" aria-label="Seções">
-          <a class="anchor" href="#github">GitHub</a>
-          <a class="anchor" href="#fluxo">Fluxo</a>
-          <a class="anchor" href="#rodar">Rodar</a>
-          <a class="anchor" href="#arquitetura">Arquitetura</a>
-          <a
-            class="icon-btn"
-            href="https://github.com/Efer-Eder/agent-orchestra"
-            aria-label="Repositório no GitHub"
-            ><svg class="i"><use href="#i-github" /></svg
-          ></a>
-        </nav>
-      </div>
-    </header>
+    <div class="nav-wrap">
+      <nav
+        class="nav glass glass--host"
+        aria-label="Principal"
+        data-ponto="Barra do site. Volta para a lista de projetos ou pula para as seções desta página."
+        data-ponto-title="Barra"
+        data-ponto-hint="Use Perguntas para falar comigo."
+      >
+        <span class="glass-bg" aria-hidden="true"></span>
+        <a class="brand" href="/" aria-label="efer.online, página inicial"
+          ><span class="mark" aria-hidden="true" data-ponto-origin>e</span
+          ><span>efer<span class="dim">.online</span></span></a
+        >
+        <a class="nav-link" href="#github">GitHub</a>
+        <a class="nav-link" href="#fluxo">Fluxo</a>
+        <a class="nav-link" href="#rodar">Rodar</a>
+        <a class="nav-link" href="#arquitetura">Arquitetura</a>
+        <button class="btn btn-sm glass" type="button" data-ponto-open="faq">Perguntas</button>
+        <a
+          class="btn btn-sm btn-icon glass"
+          href="https://github.com/Efer-Eder/agent-orchestra"
+          aria-label="Repositório no GitHub"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4"
+            />
+            <path d="M9 18c-4.51 2-5-2-7-2" />
+          </svg>
+        </a>
+        <div style="position: relative">
+          <button
+            class="btn btn-sm btn-icon glass"
+            type="button"
+            data-menu="menu-mais"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Menu"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <div
+            class="menu glass glass--host"
+            id="menu-mais"
+            role="menu"
+            style="right: 0; top: 46px"
+          >
+            <span class="glass-bg" aria-hidden="true"></span>
+            <a role="menuitem" href="#github">GitHub</a>
+            <a role="menuitem" href="#fluxo">Fluxo</a>
+            <a role="menuitem" href="#estado">O que já funciona</a>
+            <a role="menuitem" href="#rodar">Rodar</a>
+            <a role="menuitem" href="#arquitetura">Arquitetura</a>
+            <hr />
+            <a role="menuitem" href="/">Todos os projetos</a>
+          </div>
+        </div>
+      </nav>
+    </div>
 
     <main id="conteudo">
-      <div class="wrap">
-        <div class="hero">
-          <div class="eyebrow">
-            <span class="badge">open source · MIT</span>
-            <span class="badge warn"><span class="dot"></span>em desenvolvimento</span>
-            <span class="badge">Tauri 2 · React 19 · TypeScript · Rust</span>
-          </div>
-          <h1>Agent Orchestra</h1>
-          <p class="lead">
-            Um app desktop local-first para coordenar agentes de IA no fluxo de desenvolvimento. O
-            <strong>Planner</strong> divide o pedido, o <strong>Builder</strong> propõe diffs, o
-            <strong>Reviewer</strong> confere. Entre o plano e a execução existe um portão que só
-            você abre.
-          </p>
-          <div class="ctas">
-            <a class="btn primary" href="./demo/"
-              ><svg class="i"><use href="#i-play" /></svg>Abrir a demo no navegador</a
+      <header
+        class="hero wrap"
+        data-ponto="Topo da página: o Agent Orchestra é um app desktop que coordena três agentes de IA, com aprovação humana antes de qualquer alteração."
+        data-ponto-title="Agent Orchestra"
+        data-ponto-hint="Comece pela demo no navegador."
+        data-ponto-mood="happy"
+        data-ponto-tip="Quer ver o fluxo funcionando? A demo roda no navegador, sem chave e sem rede."
+      >
+        <div class="badges">
+          <span class="chip glass">open source · MIT</span>
+          <span class="chip glass"><span class="dot warn"></span>alpha 0.1.0-alpha.1</span>
+          <span class="chip glass">Tauri 2 · React 19 · TypeScript · Rust</span>
+        </div>
+        <h1 class="t-hero">Agent Orchestra</h1>
+        <p class="t-lead">
+          Um app desktop local-first para coordenar agentes de IA no fluxo de desenvolvimento. O
+          Planner divide o pedido, o Builder propõe diffs, o Reviewer confere. Entre o plano e a
+          execução existe um portão que só você abre.
+        </p>
+        <div class="actions">
+          <a
+            class="btn btn-lg btn-filled glass"
+            href="./demo/"
+            data-ponto="Abre a demo web do app, em modo demonstração: respostas fixas, sem chave e sem rede."
+            data-ponto-title="Demo no navegador"
+            data-ponto-hint="Aprove ou rejeite o plano e eu comento."
+            data-ponto-mood="curious"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
             >
-            <a class="btn secondary" href="https://github.com/Efer-Eder/agent-orchestra"
-              ><svg class="i"><use href="#i-github" /></svg>Código no GitHub</a
-            >
-          </div>
-          <div class="index">
-            <span>/projeto/agent-orchestra/demo</span>
-            <span>github.com/Efer-Eder/agent-orchestra</span>
-          </div>
+              <path d="m6 3 14 9-14 9z" />
+            </svg>
+            Abrir a demo
+          </a>
+          <a
+            class="btn btn-lg btn-tinted glass"
+            href="https://github.com/Efer-Eder/agent-orchestra"
+            data-ponto="Repositório público no GitHub, com o código, o roadmap e o modelo de ameaças."
+            data-ponto-title="Código"
+          >
+            Código no GitHub
+          </a>
+        </div>
+        <div class="index">
+          <span>/projeto/agent-orchestra/demo</span>
+          <span>github.com/Efer-Eder/agent-orchestra</span>
+        </div>
 
-          <div class="preview" aria-hidden="true">
-            <div class="win">
-              <div class="win-bar">Agent Orchestra<span class="chip">prévia</span></div>
-              <div class="win-body">
-                <div class="w-side">
-                  <div class="w-nav on">+ Nova sessão</div>
-                  <div class="w-nav">Procurar</div>
-                  <div class="w-nav">Agentes</div>
-                  <div class="w-nav">Projetos</div>
-                  <div class="w-group">Hoje</div>
-                  <div class="w-sess on">
-                    <i style="background: #f2b45a"></i>Login com OAuth no painel
-                  </div>
-                  <div class="w-sess">
-                    <i style="background: #5fd08f"></i>Exportar pedidos em CSV
-                  </div>
-                  <div class="w-sess">
-                    <i style="background: #5fd08f"></i>Testes do módulo de faturas
-                  </div>
-                  <div class="w-group">Ontem</div>
-                  <div class="w-sess">
-                    <i style="background: #95928a"></i>Migrar CI para Node 24
+        <div
+          class="preview"
+          aria-hidden="true"
+          data-ponto="Prévia ilustrada do app: lista de sessões à esquerda, a conversa com o plano no meio e o painel de agentes à direita."
+          data-ponto-title="Prévia do app"
+        >
+          <div class="win">
+            <div class="win-bar">Agent Orchestra<span class="chip">prévia</span></div>
+            <div class="win-body">
+              <div class="w-side">
+                <div class="w-nav on">+ Nova sessão</div>
+                <div class="w-nav">Procurar</div>
+                <div class="w-nav">Agentes</div>
+                <div class="w-nav">Projetos</div>
+                <div class="w-group">Hoje</div>
+                <div class="w-sess on">
+                  <i style="background: #ff9f0a"></i>Login com OAuth no painel
+                </div>
+                <div class="w-sess"><i style="background: #30a46c"></i>Exportar pedidos em CSV</div>
+                <div class="w-sess">
+                  <i style="background: #30a46c"></i>Testes do módulo de faturas
+                </div>
+                <div class="w-group">Ontem</div>
+                <div class="w-sess"><i style="background: #86868b"></i>Migrar CI para Node 24</div>
+              </div>
+              <div class="w-main">
+                <div class="w-head">
+                  Login com OAuth no painel<span class="st">Aguardando aprovação</span>
+                </div>
+                <div class="w-user">
+                  Adicionar login com Google mantendo o login por senha. Cobrir com testes.
+                </div>
+                <div class="w-turn">
+                  <span class="av" style="--h: var(--orchestra)"></span>
+                  <div>
+                    <b>Orchestra</b>
+                    <p>Vou pedir um plano ao Planner. Nada é alterado antes da sua aprovação.</p>
                   </div>
                 </div>
-                <div class="w-main">
-                  <div class="w-head">
-                    Login com OAuth no painel<span class="st">Aguardando aprovação</span>
-                  </div>
-                  <div class="w-feed">
-                    <div class="w-user">
-                      Adicionar login com Google mantendo o login por senha. Cobrir com testes.
-                    </div>
-                    <div class="w-turn">
-                      <span class="av" style="--h: var(--orchestra)"></span>
-                      <div>
-                        <b>Orchestra</b>
-                        <p>
-                          Vou pedir um plano ao Planner. Nada é alterado antes da sua aprovação.
-                        </p>
-                      </div>
-                    </div>
-                    <div class="w-turn">
-                      <span class="av" style="--h: var(--planner)"></span>
-                      <div>
-                        <b>Planner</b>
-                        <div class="w-card">
-                          <ol>
-                            <li>Configurar o provedor OAuth por variáveis de ambiente.</li>
-                            <li>Botão "Entrar com Google" ao lado do login por senha.</li>
-                            <li>Testes do callback e de conta inexistente.</li>
-                          </ol>
-                          <div class="w-approve">
-                            <span class="why">Aprovar libera o Builder para propor diffs.</span>
-                            <span class="w-btn">Rejeitar</span
-                            ><span class="w-btn pri">Aprovar plano</span>
-                          </div>
-                        </div>
+                <div class="w-turn">
+                  <span class="av" style="--h: var(--planner)"></span>
+                  <div>
+                    <b>Planner</b>
+                    <div class="w-card">
+                      <ol>
+                        <li>Configurar o provedor OAuth por variáveis de ambiente.</li>
+                        <li>Botão "Entrar com Google" ao lado do login por senha.</li>
+                        <li>Testes do callback e de conta inexistente.</li>
+                      </ol>
+                      <div class="w-approve">
+                        <span class="why">Aprovar libera o Builder para propor diffs.</span>
+                        <span class="w-btn">Rejeitar</span
+                        ><span class="w-btn pri">Aprovar plano</span>
                       </div>
                     </div>
                   </div>
-                  <div class="w-composer">Peça um ajuste no plano...<span class="send"></span></div>
                 </div>
-                <div class="w-right">
-                  <div class="w-sec">
-                    <h6>Ambiente</h6>
-                    <div class="w-kv"><span>Projeto</span><span>meu-saas</span></div>
-                    <div class="w-kv"><span>Provedor</span><span>OpenAI-compatível</span></div>
+              </div>
+              <div class="w-right">
+                <div>
+                  <h6>Ambiente</h6>
+                  <div class="w-kv"><span>Projeto</span><span>meu-saas</span></div>
+                  <div class="w-kv"><span>Provedor</span><span>OpenAI-compatível</span></div>
+                </div>
+                <div>
+                  <h6>Agentes</h6>
+                  <div class="w-agent">
+                    <span class="av" style="--h: var(--planner)"></span>Planner<small
+                      >concluiu</small
+                    >
                   </div>
-                  <div class="w-sec">
-                    <h6>Contexto</h6>
-                    <div class="w-bar"><i></i></div>
+                  <div class="w-agent">
+                    <span class="av" style="--h: var(--builder)"></span>Builder<small
+                      >aguardando</small
+                    >
                   </div>
-                  <div class="w-sec">
-                    <h6>Agentes</h6>
-                    <div class="w-agent">
-                      <span class="av" style="--h: var(--planner)"></span>Planner<small
-                        >concluiu</small
-                      >
-                    </div>
-                    <div class="w-agent">
-                      <span class="av" style="--h: var(--builder)"></span>Builder<small
-                        >aguardando</small
-                      >
-                    </div>
-                    <div class="w-agent">
-                      <span class="av" style="--h: var(--reviewer)"></span>Reviewer<small
-                        >aguardando</small
-                      >
-                    </div>
+                  <div class="w-agent">
+                    <span class="av" style="--h: var(--reviewer)"></span>Reviewer<small
+                      >aguardando</small
+                    >
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
+      </header>
 
-        <section id="github" aria-labelledby="t-gh">
-          <div class="sec-head">
-            <div class="eyebrow-mono">api.github.com · ao vivo</div>
-            <h2 id="t-gh">Atividade no GitHub</h2>
+      <section
+        class="section alt"
+        id="github"
+        aria-labelledby="t-gh"
+        data-ponto="Números do repositório lidos ao vivo da API pública do GitHub pelo seu navegador, com cache de 10 minutos."
+        data-ponto-title="Atividade no GitHub"
+        data-ponto-hint="Clique num número para abrir a lista no GitHub."
+        data-ponto-tip="Estrela, issue e PR ajudam o projeto. O repositório é o lugar da conversa."
+      >
+        <div class="wrap-wide">
+          <div class="sec-head reveal">
+            <p class="eyebrow">api.github.com · ao vivo</p>
+            <h2 class="t-h2" id="t-gh">Atividade no GitHub</h2>
             <p>
               Números lidos direto da API pública do GitHub pelo seu navegador, com cache de 10
               minutos. Estrela, issue e PR contam; o repositório é o lugar da conversa.
@@ -1375,233 +1029,326 @@
             </div>
             <div class="gh-foot" id="gh-foot">carregando dados do GitHub...</div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="fluxo" aria-labelledby="t-fluxo">
-          <div class="sec-head">
-            <div class="eyebrow-mono">src/domain/workflow.ts</div>
-            <h2 id="t-fluxo">Um fluxo explícito, com um portão no meio</h2>
+      <section
+        class="section"
+        id="fluxo"
+        aria-labelledby="t-fluxo"
+        data-ponto="O fluxo de uma sessão: seis estados, com dois portões de aprovação humana, um depois do plano e outro depois da revisão."
+        data-ponto-title="O fluxo"
+        data-ponto-hint="Os cards com borda azul são os portões."
+        data-ponto-tip="Nenhum agente passa de um portão sozinho. Só um clique seu libera."
+      >
+        <div class="wrap-wide">
+          <div class="sec-head reveal">
+            <p class="eyebrow">src/domain/workflow.ts</p>
+            <h2 class="t-h2" id="t-fluxo">Um fluxo explícito, com portões no meio</h2>
             <p>
               A sessão é uma máquina de estados com tabela de transições. A única aresta para
               <span class="mono">executing</span> sai de
               <span class="mono">awaiting_approval</span> e só é percorrida por
-              <span class="mono">approvePlan()</span>, que é uma ação humana. Transição inválida
-              lança erro, e isso está coberto por teste.
+              <span class="mono">approvePlan()</span>, que é uma ação humana. Depois da revisão, a
+              sessão para de novo em <span class="mono">awaiting_final_approval</span> e só fecha
+              quando você aceita a proposta. Transição inválida lança erro, e isso está coberto por
+              teste.
             </p>
           </div>
           <div class="flow">
-            <div class="step">
+            <div class="step reveal">
               <div class="n">01 · draft</div>
               <h3>Solicitação</h3>
               <p>Você descreve a tarefa. O Orchestra abre a sessão no projeto ativo.</p>
             </div>
-            <div class="step">
+            <div class="step reveal">
               <div class="n">02 · planning</div>
-              <h3>
-                <span class="av" style="--h: var(--planner); width: 14px; height: 14px"></span>Plano
-              </h3>
+              <h3><span class="av" style="--h: var(--planner)"></span>Plano</h3>
               <p>O Planner devolve tarefas em JSON, validadas antes de aparecer na tela.</p>
             </div>
-            <div class="step gate">
+            <div class="step gate reveal">
               <div class="n">03 · awaiting_approval</div>
               <h3>
-                <svg class="i"><use href="#i-lock" /></svg>Aprovação
+                <svg class="i"><use href="#i-lock" /></svg>Aprovação do plano
               </h3>
               <p>Aprovar, rejeitar com motivo ou pedir ajuste. Sem clique, nada anda.</p>
             </div>
-            <div class="step">
+            <div class="step reveal">
               <div class="n">04 · executing</div>
-              <h3>
-                <span class="av" style="--h: var(--builder); width: 14px; height: 14px"></span
-                >Execução
-              </h3>
-              <p>O Builder <b>propõe</b> diffs. Nada é gravado no disco nesta versão.</p>
+              <h3><span class="av" style="--h: var(--builder)"></span>Execução</h3>
+              <p>O Builder <b>propõe</b> diffs. Nada é gravado neste ponto.</p>
             </div>
-            <div class="step">
+            <div class="step reveal">
               <div class="n">05 · reviewing</div>
+              <h3><span class="av" style="--h: var(--reviewer)"></span>Revisão</h3>
+              <p>O Reviewer aponta riscos e testes faltando.</p>
+            </div>
+            <div class="step gate reveal">
+              <div class="n">06 · awaiting_final_approval</div>
               <h3>
-                <span class="av" style="--h: var(--reviewer); width: 14px; height: 14px"></span
-                >Revisão
+                <svg class="i"><use href="#i-lock" /></svg>Aprovação final
               </h3>
-              <p>O Reviewer aponta riscos e testes faltando. A sessão fecha como concluída.</p>
+              <p>
+                Você aceita a proposta e a sessão fecha. No app desktop, os arquivos são gravados um
+                a um, só os que você marcar e confirmar, dentro da pasta autorizada.
+              </p>
             </div>
           </div>
-          <div class="note">
+          <div class="note reveal">
             <b>Saída de modelo é dado não confiável.</b> Plano, diffs e revisão passam por
             <span class="mono">src/providers/parse.ts</span>: tipos, limites de tamanho e caminhos.
             Diff com <span class="mono">../</span>, caminho absoluto, letra de drive,
             <span class="mono">~</span> ou UNC é recusado e a sessão vai para
             <span class="mono">failed</span>.
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="estado" aria-labelledby="t-estado">
-          <div class="sec-head">
-            <div class="eyebrow-mono">PROGRESS.md · ROADMAP.md</div>
-            <h2 id="t-estado">O que já funciona e o que ainda não existe</h2>
+      <section
+        class="section alt"
+        id="estado"
+        aria-labelledby="t-estado"
+        data-ponto="O que já funciona e o que ainda não existe, sem promessa: o que está na esquerda roda hoje e tem teste."
+        data-ponto-title="Estado atual"
+        data-ponto-hint="O roadmap completo está no GitHub."
+        data-ponto-tip="Alpha de verdade: ainda não há instalador publicado nem execução de comandos."
+      >
+        <div class="wrap-wide">
+          <div class="sec-head reveal">
+            <p class="eyebrow">PROGRESS.md · ROADMAP.md</p>
+            <h2 class="t-h2" id="t-estado">O que já funciona e o que ainda não existe</h2>
             <p>
-              Sem promessa: o que está na esquerda roda hoje e tem teste; o resto está no roadmap.
+              Sem promessa: o que está na esquerda roda hoje e tem teste; o resto está no roadmap. A
+              versão atual é a <span class="mono">0.1.0-alpha.1</span>, com mudanças novas ainda não
+              lançadas no <span class="mono">CHANGELOG.md</span>.
             </p>
           </div>
-          <div class="grid2">
-            <div class="card">
-              <h3>Funciona hoje</h3>
-              <ul class="list ok">
+          <div class="grid">
+            <div class="card reveal">
+              <h3 class="t-h3">Funciona hoje</h3>
+              <ul class="checks ok">
                 <li>
-                  <svg class="i"><use href="#i-check" /></svg
-                  ><span
-                    ><b>Fluxo completo</b> solicitação → plano → aprovação → execução → revisão, com
-                    cancelamento por <span class="mono">AbortSignal</span>.</span
+                  <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span
+                    ><b>Fluxo completo</b> solicitação, plano, aprovação, execução, revisão e
+                    aprovação final, com cancelamento por
+                    <span class="mono">AbortSignal</span>.</span
                   >
                 </li>
                 <li>
-                  <svg class="i"><use href="#i-check" /></svg
-                  ><span
+                  <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span
+                    ><b>Gravar no disco</b> as alterações aprovadas, arquivo por arquivo, só no app
+                    desktop, só na pasta autorizada, sem passar por links e só se o arquivo não
+                    mudou (ADR 0011).</span
+                  >
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span
                     ><b>Provedor OpenAI-compatível</b> (OpenAI, OpenRouter, Groq, Ollama, LM Studio)
-                    com 401, 429, timeout e rede tratados.</span
+                    com 401, 429, timeout, nova tentativa e rede tratados, com streaming quando o
+                    servidor suporta.</span
                   >
                 </li>
                 <li>
-                  <svg class="i"><use href="#i-check" /></svg
-                  ><span
+                  <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span
+                    ><b>Chamadas ao provedor pelo Rust</b> no app desktop: a chave fica no
+                    Gerenciador de Credenciais do Windows e nenhum comando a devolve para a
+                    interface (ADR 0010).</span
+                  >
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span
+                    ><b>Leitura dos arquivos do projeto</b> na pasta autorizada, como contexto do
+                    Builder, com negação de <span class="mono">.env</span> e chaves (ADR
+                    0009).</span
+                  >
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span
                     ><b>Modo demonstração offline</b>, sem chave e sem rede, para ver o fluxo
                     inteiro.</span
                   >
                 </li>
                 <li>
-                  <svg class="i"><use href="#i-check" /></svg
-                  ><span
-                    ><b>Chave no Gerenciador de Credenciais do Windows</b> no app desktop, via
-                    comando Rust.</span
+                  <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span
+                    ><b>Registro de cada passo</b> dos agentes (modelo, duração, tokens,
+                    ferramentas) e destaque de sintaxe nos diffs.</span
                   >
                 </li>
                 <li>
-                  <svg class="i"><use href="#i-check" /></svg
-                  ><span
-                    ><b>Mascotes animados</b>: o Octo conduz e muda de humor com a sessão; Planner,
-                    Builder e Reviewer se animam enquanto trabalham. Tudo em SVG.</span
+                  <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span
+                    ><b>Português e inglês</b>, mascotes animados em SVG, chat direto com cada
+                    agente e dados salvos localmente.</span
                   >
                 </li>
                 <li>
-                  <svg class="i"><use href="#i-check" /></svg
-                  ><span
-                    ><b>Português e inglês</b>: interface, modo demonstração e respostas dos modelos
-                    no idioma escolhido. Na demo, use <span class="mono">?lang=en</span>.</span
-                  >
-                </li>
-                <li>
-                  <svg class="i"><use href="#i-check" /></svg
-                  ><span
-                    ><b>Chat direto com cada agente</b>, projetos, sessões e conversas salvos
-                    localmente.</span
-                  >
-                </li>
-                <li>
-                  <svg class="i"><use href="#i-check" /></svg
-                  ><span
+                  <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span
                     ><b>CI</b> em Windows e Ubuntu: lint, typecheck, Vitest, build, clippy,
                     gitleaks.</span
                   >
                 </li>
               </ul>
             </div>
-            <div class="card">
-              <h3>Ainda não existe</h3>
-              <ul class="list todo">
+            <div class="card reveal">
+              <h3 class="t-h3">Ainda não existe</h3>
+              <ul class="checks todo">
                 <li>
-                  <svg class="i"><use href="#i-circle" /></svg
-                  ><span>Aplicar diffs aprovados no disco, com aprovação por arquivo.</span>
-                </li>
-                <li>
-                  <svg class="i"><use href="#i-circle" /></svg
-                  ><span
-                    >Chamadas HTTP pelo lado Rust, para a chave não passar pelo JavaScript.</span
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-dasharray="3 3" />
+                  </svg>
+                  <span
+                    >Persistência em SQLite: hoje os dados ficam no
+                    <span class="mono">localStorage</span>.</span
                   >
                 </li>
                 <li>
-                  <svg class="i"><use href="#i-circle" /></svg
-                  ><span>Persistência em SQLite, exportação de sessão e instalador publicado.</span>
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-dasharray="3 3" />
+                  </svg>
+                  <span>Exportar sessão em JSON ou Markdown, sem segredos.</span>
                 </li>
                 <li>
-                  <svg class="i"><use href="#i-circle" /></svg
-                  ><span
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-dasharray="3 3" />
+                  </svg>
+                  <span>Desfazer uma gravação pelo app: use o git para voltar.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-dasharray="3 3" />
+                  </svg>
+                  <span>Instalador publicado como release e assinatura de código.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-dasharray="3 3" />
+                  </svg>
+                  <span
+                    >Rodada registrada com chave e modelo reais de cada provedor: hoje a validação é
+                    por contrato, com servidor HTTP local.</span
+                  >
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-dasharray="3 3" />
+                  </svg>
+                  <span
                     >Execução de comandos: só com isolamento demonstrado. Não há sandbox hoje.</span
                   >
                 </li>
               </ul>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="rodar" aria-labelledby="t-rodar">
-          <div class="sec-head">
-            <div class="eyebrow-mono">README.md</div>
-            <h2 id="t-rodar">Rodar na sua máquina</h2>
+      <section
+        class="section sec-dark"
+        id="rodar"
+        aria-labelledby="t-rodar"
+        data-ponto="Como rodar o projeto na sua máquina: no navegador com npm, ou o app desktop com Rust no Windows."
+        data-ponto-title="Rodar na sua máquina"
+        data-ponto-hint="Use o botão copiar de cada bloco."
+        data-ponto-tip="Só quer olhar? A demo hospedada aqui dispensa instalar qualquer coisa."
+      >
+        <div class="wrap-wide">
+          <div class="sec-head reveal">
+            <p class="eyebrow">README.md</p>
+            <h2 class="t-h2" id="t-rodar">Rodar na sua máquina</h2>
             <p>
               Node.js 22 ou mais recente. O app desktop precisa também de Rust (MSVC) e das C++
               Build Tools no Windows.
             </p>
           </div>
-          <div class="grid2">
-            <div>
-              <div class="code">
-                <div class="code-head">
-                  <svg class="i"><use href="#i-terminal" /></svg>navegador<button
-                    class="copy"
-                    type="button"
-                    data-copy="web"
-                  >
-                    <svg class="i"><use href="#i-copy" /></svg>copiar
-                  </button>
-                </div>
-                <pre id="web">git clone https://github.com/Efer-Eder/agent-orchestra.git
+          <div class="grid">
+            <div
+              class="code-card reveal"
+              data-ponto="Passos para rodar a versão web em modo de desenvolvimento."
+              data-ponto-title="Navegador"
+              data-ponto-hint="Abre em localhost:5173."
+            >
+              <div class="code-head">
+                <svg class="i"><use href="#i-terminal" /></svg>navegador<button
+                  class="btn btn-sm glass copy"
+                  type="button"
+                  data-copy="web"
+                >
+                  <svg class="i"><use href="#i-copy" /></svg>copiar
+                </button>
+              </div>
+              <pre class="code" id="web">git clone https://github.com/Efer-Eder/agent-orchestra.git
 cd agent-orchestra
 npm install
 npm run dev   <span class="c"># http://localhost:5173</span></pre>
-              </div>
             </div>
-            <div>
-              <div class="code">
-                <div class="code-head">
-                  <svg class="i"><use href="#i-monitor" /></svg>desktop (Windows)<button
-                    class="copy"
-                    type="button"
-                    data-copy="desk"
-                  >
-                    <svg class="i"><use href="#i-copy" /></svg>copiar
-                  </button>
-                </div>
-                <pre id="desk">winget install --id Rustlang.Rustup
+            <div
+              class="code-card reveal"
+              data-ponto="Passos para rodar o app desktop com Tauri no Windows."
+              data-ponto-title="Desktop (Windows)"
+              data-ponto-hint="Precisa de Rust e das C++ Build Tools."
+            >
+              <div class="code-head">
+                <svg class="i"><use href="#i-monitor" /></svg>desktop (Windows)<button
+                  class="btn btn-sm glass copy"
+                  type="button"
+                  data-copy="desk"
+                >
+                  <svg class="i"><use href="#i-copy" /></svg>copiar
+                </button>
+              </div>
+              <pre class="code" id="desk">winget install --id Rustlang.Rustup
 rustup default stable-msvc
 npm run tauri dev
 npm test      <span class="c"># Vitest</span></pre>
-              </div>
             </div>
           </div>
-          <div class="note">
+          <div class="note reveal">
             <b>Sobre a demo hospedada aqui:</b> ela é o mesmo build do frontend, em modo
             demonstração (respostas fixas, sem rede). Se você configurar um provedor nela, a chave
             fica só na memória da aba e a chamada vai direto do seu navegador para o provedor; nada
             passa pelo efer.online. Alguns provedores bloqueiam chamadas de navegador (CORS); no app
-            desktop isso não muda, então teste com um servidor local como Ollama ou LM Studio.
+            desktop isso não muda, então teste com um servidor local como Ollama ou LM Studio. A
+            demo não grava arquivos: gravar no disco só existe no app desktop.
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="arquitetura" aria-labelledby="t-arq">
-          <div class="sec-head">
-            <div class="eyebrow-mono">docs/architecture.md · docs/adr/</div>
-            <h2 id="t-arq">Arquitetura em uma tela</h2>
+      <section
+        class="section"
+        id="arquitetura"
+        aria-labelledby="t-arq"
+        data-ponto="Arquitetura em uma tela: domínio em TypeScript puro, provedores plugáveis e um shell Rust mínimo."
+        data-ponto-title="Arquitetura"
+        data-ponto-hint="Os ADRs explicam cada decisão."
+        data-ponto-tip="Cada decisão grande tem um ADR em docs/adr, de 0001 a 0011."
+      >
+        <div class="wrap-wide">
+          <div class="sec-head reveal">
+            <p class="eyebrow">docs/architecture.md · docs/adr/</p>
+            <h2 class="t-h2" id="t-arq">Arquitetura em uma tela</h2>
             <p>
               O domínio é TypeScript puro, sem I/O, com dependências injetáveis (ids e relógio) para
               testes determinísticos. O shell Rust é mínimo de propósito.
             </p>
           </div>
           <div class="grid3">
-            <div class="card">
+            <div
+              class="card reveal"
+              data-ponto="O contrato AgentProvider que Mock e OpenAI-compatível implementam."
+              data-ponto-title="Provedores"
+            >
               <div class="tile-icon">
                 <svg class="i"><use href="#i-plug" /></svg>
               </div>
-              <h3>Provedores</h3>
+              <h3 class="t-h3">Provedores</h3>
               <p>
                 Contrato <span class="mono">AgentProvider</span> com <span class="mono">plan</span>,
                 <span class="mono">build</span>, <span class="mono">review</span> e
@@ -1609,84 +1356,335 @@ npm test      <span class="c"># Vitest</span></pre>
                 Mock e OpenAI-compatível implementam o mesmo contrato.
               </p>
             </div>
-            <div class="card">
+            <div
+              class="card reveal"
+              data-ponto="O shell Tauri expõe onze comandos Rust, cada um liberado por permissão explícita, sem plugins de fs, shell ou http."
+              data-ponto-title="Shell Tauri"
+            >
               <div class="tile-icon">
                 <svg class="i"><use href="#i-shield" /></svg>
               </div>
-              <h3>Shell Tauri</h3>
+              <h3 class="t-h3">Shell Tauri</h3>
               <p>
-                Sem plugins de fs, shell ou http. Seis comandos (chave e leitura do projeto), cada
-                um liberado por permissão explícita. CSP restritiva. Nenhuma telemetria.
+                Sem plugins de fs, shell ou http. Onze comandos (chave, leitura e gravação do
+                projeto, chamadas ao provedor), cada um liberado por permissão explícita. CSP
+                restritiva, sem rede pela interface. Nenhuma telemetria.
               </p>
             </div>
-            <div class="card">
+            <div
+              class="card reveal"
+              data-ponto="Como a chave de API é guardada: no cofre do Windows, nunca em localStorage nem em logs."
+              data-ponto-title="Segredos"
+            >
               <div class="tile-icon">
                 <svg class="i"><use href="#i-lock" /></svg>
               </div>
-              <h3>Segredos</h3>
+              <h3 class="t-h3">Segredos</h3>
               <p>
-                <span class="mono">keyring-core</span> + store nativo do Windows. A chave nunca vai
-                para <span class="mono">localStorage</span>, logs ou mensagens de erro; há teste
-                garantindo isso.
+                <span class="mono">keyring-core</span> + store nativo do Windows. A chave passa uma
+                vez pelo JavaScript, quando é digitada em Configurações, e depois fica só no Rust.
+                Nunca vai para <span class="mono">localStorage</span>, logs ou mensagens de erro; há
+                teste garantindo isso.
               </p>
             </div>
           </div>
-          <div class="card" style="margin-top: 12px">
+          <div
+            class="card reveal"
+            style="margin-top: 20px"
+            data-ponto="Mapa das pastas do repositório e o que há em cada uma."
+            data-ponto-title="Mapa do repositório"
+          >
             <pre class="tree"><b>src/</b>
   domain/      <span>tipos, máquina de estados, contrato do provedor</span>
   providers/   <span>mock offline, OpenAI-compatível, validação da saída</span>
-  app/         <span>estado, persistência local, ponte com o cofre</span>
+  app/         <span>estado, persistência local, ponte com o Rust</span>
   components/  <span>UI (sidebar, sessão, agentes, configurações)</span>
-<b>src-tauri/</b>
-  src/secrets.rs  <span>Gerenciador de Credenciais do Windows</span>
-<b>docs/</b>       <span>arquitetura, threat model, ADRs 0001 a 0008</span></pre>
+<b>src-tauri/src/</b>
+  secrets.rs         <span>Gerenciador de Credenciais do Windows</span>
+  project_fs.rs      <span>leitura da pasta autorizada</span>
+  project_apply.rs   <span>gravação das alterações aprovadas</span>
+  provider_http.rs   <span>chamadas ao provedor de IA</span>
+<b>docs/</b>       <span>arquitetura, threat model, instalação, ADRs 0001 a 0011</span></pre>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="contribuir" aria-labelledby="t-contrib">
-          <div class="sec-head">
-            <div class="eyebrow-mono">CONTRIBUTING.md</div>
-            <h2 id="t-contrib">Contribuir</h2>
+      <section
+        class="section alt"
+        id="contribuir"
+        aria-labelledby="t-contrib"
+        data-ponto="Como contribuir: issues e PRs pequenos são bem-vindos, e lógica nova no domínio vem com teste."
+        data-ponto-title="Contribuir"
+        data-ponto-hint="Vulnerabilidade vai pelo relato privado do GitHub."
+        data-ponto-tip="Achou um problema de segurança? Use o relato privado do GitHub, não uma issue pública."
+      >
+        <div class="wrap-wide">
+          <div class="sec-head reveal" style="margin-bottom: 32px">
+            <p class="eyebrow">CONTRIBUTING.md</p>
+            <h2 class="t-h2" id="t-contrib">Contribuir</h2>
             <p>
               Issues e PRs pequenos são bem-vindos. Lógica nova no domínio vem com teste; mudança
               que toca disco, rede ou execução atualiza o threat model. Vulnerabilidade: use o
               relato privado do GitHub, não issue pública.
             </p>
           </div>
-          <div class="links">
-            <a class="btn secondary" href="https://github.com/Efer-Eder/agent-orchestra/issues"
-              ><svg class="i"><use href="#i-arrow" /></svg>Issues</a
+          <div class="links reveal">
+            <a class="btn glass" href="https://github.com/Efer-Eder/agent-orchestra/issues"
+              >Issues</a
             >
             <a
-              class="btn secondary"
+              class="btn glass"
               href="https://github.com/Efer-Eder/agent-orchestra/blob/main/ROADMAP.md"
-              ><svg class="i"><use href="#i-arrow" /></svg>Roadmap</a
+              >Roadmap</a
             >
             <a
-              class="btn secondary"
+              class="btn glass"
               href="https://github.com/Efer-Eder/agent-orchestra/blob/main/docs/threat-model.md"
-              ><svg class="i"><use href="#i-arrow" /></svg>Threat model</a
+              >Threat model</a
             >
             <a
-              class="btn secondary"
+              class="btn glass"
               href="https://github.com/Efer-Eder/agent-orchestra/blob/main/DESIGN.md"
-              ><svg class="i"><use href="#i-arrow" /></svg>Design</a
+              >Design</a
             >
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </main>
 
-    <footer>
-      <div class="wrap">
-        <a class="brand" href="/"><span class="mark">e</span>efer.online</a>
-        <span class="sp"></span>
-        <span class="mono">Agent Orchestra · MIT</span>
-        <a href="https://github.com/Efer-Eder/agent-orchestra">GitHub</a>
+    <footer
+      class="fc-palco"
+      data-ponto="Rodapé do site: todos os projetos, o GitHub e um atalho pra me perguntar qualquer coisa."
+      data-ponto-title="Rodapé"
+      data-ponto-hint="Pergunta no campo da direita."
+    >
+      <div class="fc-card glass" style="position: relative">
+        <span class="fc-ponto" data-ponto-ninho aria-hidden="true"></span>
+        <div class="fc-head">
+          <div>
+            <h3>efer<span class="marca-dot">.</span>online</h3>
+            <p>Projetos open source, jogos e ferramentas, feitos e mantidos por Efer Eder.</p>
+          </div>
+          <div class="fc-status">
+            <span class="chip glass"><span class="dot"></span>9 projetos no ar</span>
+            <span class="chip glass"><span class="dot"></span>5 open source</span>
+            <a class="chip glass" href="/#infra-t" style="text-decoration: none">Ver status</a>
+          </div>
+        </div>
+        <div class="fc-grid">
+          <div class="ft-col">
+            <h4>Open source</h4>
+            <ul>
+              <li><a href="/projeto/brasil-dev-kit/">Brasil Dev Kit</a></li>
+              <li><a href="/projeto/brasil-tax-playground">Brasil Tax Playground</a></li>
+              <li><a href="/projeto/agent-orchestra/">Agent Orchestra</a></li>
+              <li><a href="/projeto/contraprova/">Contraprova</a></li>
+              <li><a href="/projeto/qr-livre/">QR Livre</a></li>
+            </ul>
+          </div>
+          <div class="ft-col">
+            <h4>Jogos e CS2</h4>
+            <ul>
+              <li><a href="/jogo/fdpsa/">FDP S/A</a><span class="tag">+18</span></li>
+              <li><a href="/jogo/cs2-life/">CS2 Life</a></li>
+              <li><a href="/projeto/revengy-cs2/">Revengy</a></li>
+            </ul>
+          </div>
+          <div class="ft-col">
+            <h4>Ferramentas</h4>
+            <ul>
+              <li><a href="/projeto/gerenciador-de-rede/">Gerenciador de Rede</a></li>
+              <li><a href="/api/brasil-dev-kit/">API pública</a></li>
+            </ul>
+          </div>
+          <div class="ft-col">
+            <h4>Site</h4>
+            <ul>
+              <li><a href="/">Início</a></li>
+              <li><a href="/#atualizacoes">Novidades</a></li>
+              <li><a href="/#contribuicoes">Contribuições</a></li>
+              <li><a href="https://github.com/Efer-Eder">GitHub</a></li>
+            </ul>
+          </div>
+          <form class="fc-perg glass" data-ponto-pergunta>
+            <h4>Pergunta pro Ponto</h4>
+            <p>Ele responde sobre qualquer projeto do site.</p>
+            <input
+              class="field glass"
+              placeholder="Ex.: a API é grátis?"
+              aria-label="Pergunta para o Ponto"
+            />
+          </form>
+        </div>
+        <div class="fc-base">
+          <span class="ft-legal">© 2026 Efer Eder</span>
+          <span class="ft-legal"
+            ><a href="https://github.com/Efer-Eder">github.com/Efer-Eder</a> ·
+            <a href="#">Voltar ao topo</a></span
+          >
+        </div>
       </div>
     </footer>
-
     <script>
+      document.querySelectorAll('[data-ponto-pergunta]').forEach(function (f) {
+        f.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var campo = f.querySelector('input'),
+            t = campo.value.trim();
+          if (!t || !window.Ponto) return;
+          var r = Ponto.ask(t),
+            c = Ponto.companionInstance;
+          if (c)
+            c.say(
+              r && r.found
+                ? r.text
+                : 'Ainda não sei responder isso. Tenta perguntar de outro jeito.',
+              { title: r && r.found ? r.title : 'Ponto' },
+            );
+          campo.value = '';
+        });
+      });
+    </script>
+
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="13" height="13" rx="2" />
+          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+        </symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24">
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24">
+          <path
+            d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+          />
+        </symbol>
+        <symbol id="i-plug" viewBox="0 0 24 24">
+          <path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z" />
+        </symbol>
+        <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8" /></symbol>
+        <symbol id="i-monitor" viewBox="0 0 24 24">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <template id="ponto-faq">
+      <details data-ponto-faq data-ponto-keywords="o que e agent orchestra projeto app">
+        <summary>O que é o Agent Orchestra?</summary>
+        <p>
+          Um app desktop local-first, open source (MIT), que coordena três agentes de IA: o Planner
+          divide o pedido, o Builder propõe diffs e o Reviewer confere. Nada é gravado sem a sua
+          aprovação.
+        </p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="como uso usar testar demo navegador">
+        <summary>Como eu uso?</summary>
+        <p>
+          Para olhar, abra a demo no navegador: ela roda o fluxo inteiro em modo demonstração, sem
+          chave e sem rede. Para usar de verdade, rode o app na sua máquina com
+          <code>npm install</code> e <code>npm run dev</code>, ou o app desktop com
+          <code>npm run tauri dev</code>.
+        </p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="gratis open source licenca mit custo">
+        <summary>É grátis e open source?</summary>
+        <p>
+          Sim. O código é open source sob a licença MIT. Se você usar um provedor de IA pago, o
+          custo é do provedor; um servidor local como Ollama ou LM Studio funciona sem chave.
+        </p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="codigo onde github repositorio">
+        <summary>Onde está o código?</summary>
+        <p>
+          Em github.com/Efer-Eder/agent-orchestra, com README, roadmap, modelo de ameaças e os ADRs.
+        </p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="quem fez autor criador efer">
+        <summary>Quem fez?</summary>
+        <p>
+          O projeto é feito e mantido por Efer Eder, junto com a página do projeto em efer.online.
+        </p>
+      </details>
+      <details
+        data-ponto-faq
+        data-ponto-keywords="disco gravar arquivos escreve grava alteracoes aprovacao"
+      >
+        <summary>O app grava arquivos no meu disco?</summary>
+        <p>
+          Só no app desktop, só depois da aprovação final e só na pasta que você autorizou. Nenhum
+          arquivo vem marcado: você escolhe cada um e confirma. O app recusa links, caminhos fora da
+          pasta e arquivos que mudaram. A demo do navegador não grava nada.
+        </p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="executa comandos sandbox terminal testes">
+        <summary>Ele executa comandos no meu computador?</summary>
+        <p>
+          Não. Não há execução de comandos nem sandbox hoje. Isso só entra se houver isolamento
+          demonstrado.
+        </p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="chave api segura cofre credenciais seguranca">
+        <summary>Onde fica a minha chave de API?</summary>
+        <p>
+          No app desktop, no Gerenciador de Credenciais do Windows. Ela passa uma vez pelo
+          JavaScript, quando você digita, e depois fica só no Rust. Na demo web, a chave fica só na
+          memória da aba e a chamada vai direto do seu navegador ao provedor.
+        </p>
+      </details>
+      <details
+        data-ponto-faq
+        data-ponto-keywords="provedor modelo openai ollama lm studio groq openrouter"
+      >
+        <summary>Quais modelos funcionam?</summary>
+        <p>
+          Qualquer API compatível com OpenAI: OpenAI, OpenRouter, Groq e servidores locais como
+          Ollama e LM Studio. Há também o modo demonstração, sem rede.
+        </p>
+      </details>
+      <details
+        data-ponto-faq
+        data-ponto-keywords="versao alpha pronto desenvolvimento instalador release"
+      >
+        <summary>Está pronto para uso?</summary>
+        <p>
+          É uma versão alpha (0.1.0-alpha.1). Ainda não há instalador publicado, e a validação com
+          provedores reais é por contrato, com servidor local. Veja "Limitações conhecidas" no
+          README.
+        </p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="sistema windows mac linux plataforma">
+        <summary>Roda em quais sistemas?</summary>
+        <p>
+          Só o Windows foi testado no app desktop. A versão web roda em navegador moderno, sem
+          leitura de arquivos.
+        </p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="idioma ingles portugues lang en">
+        <summary>Tem em inglês?</summary>
+        <p>
+          Sim. A interface, o modo demonstração e as respostas dos modelos funcionam em português
+          (Brasil) ou inglês. Na demo, use <code>?lang=en</code>.
+        </p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="contribuir issue pr vulnerabilidade seguranca">
+        <summary>Como contribuo ou relato uma falha de segurança?</summary>
+        <p>
+          Issues e PRs pequenos são bem-vindos. Para vulnerabilidade, use o relato privado do
+          GitHub, não uma issue pública.
+        </p>
+      </details>
+    </template>
+
+    <script src="aluminio.js"></script>
+    <script>
+      const ponto = (tipo, titulo, texto) =>
+        document.dispatchEvent(
+          new CustomEvent('ponto:evento', { detail: { tipo, titulo, texto } }),
+        );
       for (const btn of document.querySelectorAll('[data-copy]')) {
         btn.addEventListener('click', async () => {
           const pre = document.getElementById(btn.dataset.copy);
@@ -1698,6 +1696,7 @@ npm test      <span class="c"># Vitest</span></pre>
           try {
             await navigator.clipboard.writeText(text);
             btn.classList.add('done');
+            ponto('sucesso', 'Copiado', 'Cole no terminal. Precisa de Node.js 22 ou mais recente.');
             btn.lastChild.textContent = 'copiado';
             setTimeout(() => {
               btn.classList.remove('done');
@@ -1705,6 +1704,7 @@ npm test      <span class="c"># Vitest</span></pre>
             }, 1600);
           } catch {
             btn.lastChild.textContent = 'selecione e copie';
+            ponto('erro', 'Não consegui copiar', 'Selecione o bloco e copie com Ctrl+C.');
           }
         });
       }
@@ -1924,6 +1924,7 @@ npm test      <span class="c"># Vitest</span></pre>
         load()
           .then((d) => {
             render(d, false);
+            ponto('sucesso', 'GitHub atualizado', 'Os números do repositório foram lidos agora.');
             try {
               sessionStorage.setItem(KEY, JSON.stringify(d));
             } catch {}
@@ -1935,6 +1936,13 @@ npm test      <span class="c"># Vitest</span></pre>
                 : 'Não deu para ler a API do GitHub agora. ') +
               'Os números estão no repositório: github.com/' +
               REPO;
+            ponto(
+              'erro',
+              'GitHub fora do ar',
+              e.message === 'rate'
+                ? 'O GitHub limitou as consultas por agora. Os números estão no repositório.'
+                : 'Não deu para ler a API do GitHub. Tente de novo mais tarde.',
+            );
             if (!cache) {
               for (const id of ['gh-commit-list', 'gh-issue-list']) {
                 $(id).textContent = '';
@@ -1946,5 +1954,6 @@ npm test      <span class="c"># Vitest</span></pre>
           });
       })();
     </script>
+    <script src="/ponto.js?v=11" data-companion></script>
   </body>
 </html>

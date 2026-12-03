@@ -8,69 +8,81 @@
  * themes are defined in one place.
  */
 :root {
-  --app: #f5f4ef;
-  --sidebar: #ecebe4;
+  --app: #f5f5f7;
+  --sidebar: #ebebef;
   --surface: #ffffff;
-  --surface-2: #f0eee8;
-  --surface-3: #e5e2d9;
-  --line: #dfdcd2;
-  --line-strong: #c9c5b9;
-  --ink: #1d1c19;
-  --ink-2: #4b4943;
-  --ink-3: #7c796f;
-  --accent: #5a48d6;
-  --accent-hover: #4b3bc2;
-  --accent-soft: #ebe7ff;
+  --surface-2: #f5f5f7;
+  --surface-3: #e8e8ed;
+  --line: rgb(0 0 0 / 0.1);
+  --line-strong: rgb(0 0 0 / 0.2);
+  --ink: #1d1d1f;
+  --ink-2: #424245;
+  --ink-3: #6e6e73;
+  --accent: #0066cc;
+  --accent-hover: #0077ed;
+  --accent-soft: rgb(0 102 204 / 0.12);
   --accent-ink: #ffffff;
-  --ok: #1f8a4c;
-  --ok-soft: #e1f3e8;
-  --warn: #a8620b;
-  --warn-soft: #fbefd9;
-  --bad: #c0392b;
-  --bad-soft: #fbe3df;
-  --code: #f7f6f2;
+  --ok: #248a3d;
+  --ok-soft: #e3f3e8;
+  --warn: #c93400;
+  --warn-soft: #fdeadf;
+  --bad: #d70015;
+  --bad-soft: #fde6e8;
+  --code: #f5f5f7;
   --syn-keyword: #6b4fd8;
-  --syn-string: #2f7d55;
-  --syn-number: #a8620b;
-  --syn-title: #1f6fb2;
+  --syn-string: #248a3d;
+  --syn-number: #c93400;
+  --syn-title: #0066cc;
   --syn-type: #0e7c86;
-  --syn-comment: #8a877d;
+  --syn-comment: #86868b;
+  --glass-fill: rgb(255 255 255 / 0.66);
+  --glass-fill-hover: rgb(255 255 255 / 0.84);
+  --glass-edge: rgb(0 0 0 / 0.07);
+  --glass-rim: rgb(255 255 255 / 0.95);
+  --glass-shadow: 0 6px 22px rgb(0 0 0 / 0.07), 0 1px 2px rgb(0 0 0 / 0.06);
   color-scheme: light;
 }
 
 .dark {
-  --app: #262624;
-  --sidebar: #1d1d1b;
-  --surface: #2d2d2a;
-  --surface-2: #33332f;
-  --surface-3: #3c3c38;
-  --line: #3b3a37;
-  --line-strong: #4a4945;
-  --ink: #eceae4;
-  --ink-2: #c3c0b7;
-  --ink-3: #95928a;
-  --accent: #8b7cff;
-  --accent-hover: #9d90ff;
-  --accent-soft: #312b52;
-  --accent-ink: #14121f;
+  --app: #1d1d1f;
+  --sidebar: #161618;
+  --surface: #2c2c2e;
+  --surface-2: #242426;
+  --surface-3: #3a3a3c;
+  --line: rgb(255 255 255 / 0.12);
+  --line-strong: rgb(255 255 255 / 0.24);
+  --ink: #f5f5f7;
+  --ink-2: #d2d2d7;
+  --ink-3: #a1a1a6;
+  --accent: #2997ff;
+  --accent-hover: #4aa8ff;
+  --accent-soft: rgb(41 151 255 / 0.18);
+  --accent-ink: #ffffff;
   --ok: #5fd08f;
   --ok-soft: #1f3a2a;
   --warn: #f2b45a;
   --warn-soft: #3e2f17;
   --bad: #ff8a7a;
   --bad-soft: #43231f;
-  --code: #1f1f1d;
+  --code: #1d1d1f;
   --syn-keyword: #b3a6ff;
   --syn-string: #8fd3a8;
   --syn-number: #f2b45a;
   --syn-title: #7cc4ff;
   --syn-type: #6fd6dd;
-  --syn-comment: #8a877f;
+  --syn-comment: #86868b;
+  --glass-fill: rgb(60 60 64 / 0.55);
+  --glass-fill-hover: rgb(84 84 90 / 0.6);
+  --glass-edge: rgb(255 255 255 / 0.1);
+  --glass-rim: rgb(255 255 255 / 0.26);
+  --glass-shadow: 0 6px 22px rgb(0 0 0 / 0.35);
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', 'Segoe UI', ui-sans-serif,
+    system-ui, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
   --color-app: var(--app);
   --color-sidebar: var(--sidebar);
@@ -118,6 +130,17 @@
   }
 }
 
+/* Glass material (Aluminio): translucent fill, blur and a light rim. */
+@utility glass {
+  background-color: var(--glass-fill);
+  -webkit-backdrop-filter: blur(10px) saturate(1.8);
+  backdrop-filter: blur(10px) saturate(1.8);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 0 0 0.5px var(--glass-edge),
+    inset 0 1px 0 var(--glass-rim);
+}
+
 @keyframes fade-up {
   from {
     opacity: 0;
@@ -157,7 +180,7 @@
   }
 }
 
-/* Syntax highlighting (highlight.js classes), in the Grafite palette. */
+/* Syntax highlighting (highlight.js classes), in the Aluminio palette. */
 .hljs-keyword,
 .hljs-built_in,
 .hljs-selector-tag,

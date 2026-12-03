@@ -1,7 +1,7 @@
 // Builds the project page plus the web demo into dist-site/, mirroring the
 // public path: dist-site/projeto/agent-orchestra/{index.html, demo/}.
 import { execSync } from 'node:child_process';
-import { cpSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,6 +17,27 @@ execSync(`npx vite build --base=${base}demo/ --outDir "${join(target, 'demo')}" 
   cwd: root,
   stdio: 'inherit',
 });
-cpSync(join(root, 'site', 'index.html'), join(target, 'index.html'));
+
+// The Ponto mascot lives on the hosted pages only (served by the efer.online
+// hub at /ponto.js). It is added here, not in index.html, so the desktop app
+// never references it.
+const demoIndex = join(target, 'demo', 'index.html');
+const demoHtml = readFileSync(demoIndex, 'utf8');
+if (!demoHtml.includes('</body>')) throw new Error('demo index.html sem </body>');
+const metas = [
+  '  <meta name="ponto-pagina" content="Demo do Agent Orchestra" />',
+  '  <link rel="stylesheet" href="./ponto-tema.css" />',
+  '  <meta name="ponto-ola" content="Esta é a demo: tudo roda no seu navegador, com respostas fixas. Aprove ou rejeite o plano e eu comento." />',
+].join('\n');
+writeFileSync(
+  demoIndex,
+  demoHtml
+    .replace('</head>', `${metas}\n  </head>`)
+    .replace('</body>', '  <script src="/ponto.js?v=11" data-companion></script>\n  </body>'),
+);
+for (const file of ['index.html', 'aluminio.css', 'aluminio.js']) {
+  cpSync(join(root, 'site', file), join(target, file));
+}
+cpSync(join(root, 'site', 'ponto-tema.css'), join(target, 'demo', 'ponto-tema.css'));
 
 console.log(`\nSite pronto em ${target}`);

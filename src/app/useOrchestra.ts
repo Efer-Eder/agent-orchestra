@@ -22,6 +22,7 @@ import type { Messages } from '../i18n/messages.ts';
 import { createMockProvider } from '../providers/mock.ts';
 import { createOpenAICompatibleProvider, isLocalUrl } from '../providers/openai-compatible.ts';
 import { createTauriTransport } from '../providers/tauri-transport.ts';
+import { notifyPonto } from './ponto.ts';
 import { clearSavedState, loadState, saveState } from './persistence.ts';
 import { createProjectFiles, ProjectFsError } from './projectFiles.ts';
 import { accountFor, createSecretStore, isDesktop } from './secrets.ts';
@@ -160,6 +161,10 @@ export function useOrchestra(locale: Locale, t: Messages) {
           live.clear(start.id);
           current = await step(current, ctrl.signal, onDelta);
           save(current);
+          if (current.status === 'awaiting_approval') notifyPonto('planReady', locale);
+          else if (current.status === 'awaiting_final_approval') notifyPonto('finalReady', locale);
+          else if (current.status === 'completed') notifyPonto('taskDone', locale);
+          else if (current.status === 'failed') notifyPonto('failed', locale);
           if (current.status === before || ['failed', 'cancelled'].includes(current.status)) break;
         }
       } finally {
@@ -168,7 +173,7 @@ export function useOrchestra(locale: Locale, t: Messages) {
         setBusy(start.id, false);
       }
     },
-    [save, setBusy, live],
+    [save, setBusy, live, locale],
   );
 
   const setView = useCallback((view: View) => dispatch({ type: 'setView', view }), []);
@@ -252,6 +257,7 @@ export function useOrchestra(locale: Locale, t: Messages) {
     (session: Session) => {
       const approved = approvePlan(session);
       save(approved);
+      notifyPonto('planApproved', locale);
       const root = projectRoot(session.projectId);
       // Only metadata comes back: Rust reads the contents again when it builds
       // the Builder's prompt, so they never pass through the UI.
@@ -268,10 +274,16 @@ export function useOrchestra(locale: Locale, t: Messages) {
         (s, signal, onDelta) => runReview(s, provider, { signal, onDelta }),
       ]);
     },
-    [save, runSteps, provider, projectRoot, projectFiles, localized],
+    [save, runSteps, provider, projectRoot, projectFiles, localized, locale],
   );
 
-  const acceptFinal = useCallback((session: Session) => save(approveFinal(session)), [save]);
+  const acceptFinal = useCallback(
+    (session: Session) => {
+      save(approveFinal(session));
+      notifyPonto('finalAccepted', locale);
+    },
+    [save, locale],
+  );
 
   /** Writes the ticked changes to disk (desktop, authorized folder only). */
   const applyChanges = useCallback(
@@ -292,8 +304,11 @@ export function useOrchestra(locale: Locale, t: Messages) {
   );
 
   const reject = useCallback(
-    (session: Session, reason: string) => save(rejectPlan(session, reason)),
-    [save],
+    (session: Session, reason: string) => {
+      save(rejectPlan(session, reason));
+      notifyPonto('planRejected', locale);
+    },
+    [save, locale],
   );
 
   /** Rejects the current plan with the user's note and starts a revised session. */

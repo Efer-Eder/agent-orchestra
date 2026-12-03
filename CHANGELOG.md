@@ -14,6 +14,9 @@ Todas as mudanças relevantes serão registradas aqui. O formato segue [Keep a C
 
 ### Alterado
 
+- **Tema Alumínio** na página do projeto e na demo web: fundo claro, azul único, vidro nos botões, campos e abas. O modo demonstração não mudou.
+- A página do projeto corrige fatos antigos: a gravação no disco existe no app desktop, o shell tem onze comandos e há onze ADRs.
+- A demo hospedada avisa o mascote Ponto (aprovar, rejeitar, tarefa concluída); o desktop não carrega o Ponto.
 - A CSP do desktop não permite mais nenhuma requisição de rede pela interface.
 - `secret_load` e `project_read_files` foram removidos; `project_inspect_files` devolve só metadados.
 - O modo demonstração propõe a alteração de arquivo sem precisar do conteúdo dele.
