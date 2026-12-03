@@ -104,7 +104,7 @@ kbd,
   font-variant-numeric: tabular-nums;
 }
 :focus-visible {
-  outline: 2px solid rgb(0 102 204 / 0.55);
+  outline: 2px solid var(--blue, #0066cc);
   outline-offset: 3px;
 }
 .skip {

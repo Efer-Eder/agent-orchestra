@@ -124,7 +124,7 @@ export function RightPanel({
             <div className="flex min-w-0 items-center gap-2.5 text-ink-2">
               <Folder size={15} className="text-ink-3" />
               <dt className="sr-only">{t.panel.project}</dt>
-              <dd className="min-w-0 flex-1 truncate">{project?.name ?? '—'}</dd>
+              <dd className="min-w-0 flex-1 truncate">{project?.name ?? '-'}</dd>
               <dd
                 className="max-w-[55%] min-w-0 truncate text-[12px] text-ink-3"
                 title={project?.rootLabel}
