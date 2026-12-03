@@ -26,6 +26,7 @@ const demoHtml = readFileSync(demoIndex, 'utf8');
 if (!demoHtml.includes('</body>')) throw new Error('demo index.html sem </body>');
 const metas = [
   '  <meta name="ponto-pagina" content="Demo do Agent Orchestra" />',
+  '  <link rel="stylesheet" href="./ponto-tema.css" />',
   '  <meta name="ponto-ola" content="Esta é a demo: tudo roda no seu navegador, com respostas fixas. Aprove ou rejeite o plano e eu comento." />',
 ].join('\n');
 writeFileSync(
@@ -37,5 +38,6 @@ writeFileSync(
 for (const file of ['index.html', 'aluminio.css', 'aluminio.js']) {
   cpSync(join(root, 'site', file), join(target, file));
 }
+cpSync(join(root, 'site', 'ponto-tema.css'), join(target, 'demo', 'ponto-tema.css'));
 
 console.log(`\nSite pronto em ${target}`);
