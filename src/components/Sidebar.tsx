@@ -179,7 +179,7 @@ export function Sidebar({ state, providerLabel, onNavigate, searchTick = 0 }: Pr
                         type="button"
                         onClick={() => onNavigate({ name: 'session', id: s.id })}
                         aria-current={active ? 'page' : undefined}
-                        title={`${s.title} — ${t.status[s.status]}`}
+                        title={`${s.title}: ${t.status[s.status]}`}
                         className={cn(
                           'flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] transition-colors',
                           active
