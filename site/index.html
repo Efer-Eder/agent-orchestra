@@ -75,7 +75,6 @@
         font-size: 0.9em;
       }
 
-      /* Prévia do app */
       .preview {
         margin-top: 56px;
         text-align: left;
@@ -282,7 +281,6 @@
         }
       }
 
-      /* Fluxo */
       .flow {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -348,7 +346,6 @@
         background: #2c2c2e;
       }
 
-      /* Estado */
       .checks {
         list-style: none;
         margin: 20px 0 0;
@@ -422,7 +419,6 @@
         margin: 8px 0 0;
       }
 
-      /* Código */
       .code-card {
         border-radius: var(--r-inner);
         overflow: hidden;
@@ -462,7 +458,6 @@
         gap: 12px;
       }
 
-      /* GitHub ao vivo */
       .gh {
         display: grid;
         grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -718,7 +713,10 @@
         data-ponto-hint="Use Perguntas para falar comigo."
       >
         <span class="glass-bg" aria-hidden="true"></span>
-        <a class="brand" href="/">efer<b>.</b>online</a>
+        <a class="brand" href="/" aria-label="efer.online, página inicial"
+          ><span class="mark" aria-hidden="true" data-ponto-origin>e</span
+          ><span>efer<span class="dim">.online</span></span></a
+        >
         <a class="nav-link" href="#github">GitHub</a>
         <a class="nav-link" href="#fluxo">Fluxo</a>
         <a class="nav-link" href="#rodar">Rodar</a>
@@ -1454,8 +1452,6 @@ npm test      <span class="c"># Vitest</span></pre>
       </section>
     </main>
 
-    <!-- Rodapé padrão de efer.online (modelo C). Cole antes do </body>; o CSS está no aluminio.css.
-     Atualize os selos de contagem só com números conferidos. O span data-ponto-ninho é o lugar onde o Ponto pousa. -->
     <footer
       class="fc-palco"
       data-ponto="Rodapé do site: todos os projetos, o GitHub e um atalho pra me perguntar qualquer coisa."
@@ -1530,7 +1526,6 @@ npm test      <span class="c"># Vitest</span></pre>
       </div>
     </footer>
     <script>
-      /* Campo "Pergunta pro Ponto" do rodapé */
       document.querySelectorAll('[data-ponto-pergunta]').forEach(function (f) {
         f.addEventListener('submit', function (e) {
           e.preventDefault();

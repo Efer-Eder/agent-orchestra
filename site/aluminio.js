@@ -1,7 +1,3 @@
-/* Alumínio: interação das páginas públicas de efer.online (sem React, sem dependência).
-   Mesmo comportamento do hub: o brilho do vidro segue o cursor, botões crescem com mola,
-   cards ganham luz e inclinação, a barra escurece sobre seções escuras, seções entram
-   com fade e os menus abrem a partir do botão. Anima sempre (pedido do Efer). */
 (function () {
   'use strict';
   if (window.__aluminio) return;
@@ -49,7 +45,6 @@
     return m;
   }
 
-  // Hover com mouse
   if (fino) {
     var botao = null,
       sup = null;
@@ -130,7 +125,6 @@
     );
   }
 
-  // Toque: brilho no ponto do toque e mola curta
   document.addEventListener(
     'pointerdown',
     function (e) {
@@ -157,7 +151,6 @@
     { passive: true },
   );
 
-  // Barra flutuante escurece sobre .sec-dark
   function navAdaptativa() {
     var nav = document.querySelector('.nav-wrap');
     if (!nav) return;
@@ -183,7 +176,6 @@
     conferir();
   }
 
-  // Entrada das seções
   function reveal() {
     var els = document.querySelectorAll('.reveal');
     if (!('IntersectionObserver' in window)) {
@@ -208,7 +200,6 @@
     });
   }
 
-  // Menus: <button data-menu="id"> abre <div class="menu glass" id="id">
   function menus() {
     var aberto = null,
       dono = null;
