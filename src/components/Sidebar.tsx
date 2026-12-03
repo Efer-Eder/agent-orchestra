@@ -139,7 +139,7 @@ export function Sidebar({ state, providerLabel, onNavigate, searchTick = 0 }: Pr
             }}
             placeholder={t.sidebar.searchPlaceholder}
             aria-label={t.sidebar.searchPlaceholder}
-            className="h-8 w-full rounded-lg border border-line bg-surface pr-8 pl-8 text-[13px] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
+            className="glass h-8 w-full rounded-full border border-transparent pr-8 pl-8 text-[13px] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
           />
           <IconButton
             label={t.sidebar.closeSearch}

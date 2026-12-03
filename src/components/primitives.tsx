@@ -9,9 +9,9 @@ type Size = 'sm' | 'md';
 
 const VARIANT: Record<Variant, string> = {
   primary: 'bg-accent text-accent-ink hover:bg-accent-hover border border-transparent',
-  secondary: 'bg-surface text-ink border border-line hover:bg-surface-2',
-  ghost: 'text-ink-2 hover:bg-surface-2 hover:text-ink border border-transparent',
-  danger: 'bg-surface text-bad border border-line hover:bg-bad-soft',
+  secondary: 'glass text-ink border border-transparent hover:bg-surface',
+  ghost: 'text-ink-2 hover:bg-surface-3 hover:text-ink border border-transparent',
+  danger: 'glass text-bad border border-transparent hover:bg-bad-soft',
 };
 
 const SIZE: Record<Size, string> = {
@@ -30,7 +30,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-lg font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50',
+        'inline-flex shrink-0 items-center justify-center rounded-full font-medium transition-[background-color,scale] duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50',
         VARIANT[variant],
         SIZE[size],
         className,
@@ -53,7 +53,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cn(
-        'grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors duration-150 disabled:opacity-40',
+        'grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors duration-150 disabled:opacity-40',
         active ? 'bg-surface-3 text-ink' : 'text-ink-3 hover:bg-surface-2 hover:text-ink',
         className,
       )}
@@ -68,7 +68,7 @@ export function TextInput({ className, ...props }: InputHTMLAttributes<HTMLInput
   return (
     <input
       className={cn(
-        'h-9 w-full rounded-lg border border-line bg-surface px-3 text-[13.5px] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none',
+        'glass h-9 w-full rounded-full border border-transparent px-4 text-[13.5px] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none',
         className,
       )}
       {...props}
@@ -106,7 +106,7 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg bg-surface-2 p-0.5">
+    <div role="radiogroup" aria-label={label} className="glass inline-flex rounded-full p-0.5">
       {options.map((o) => (
         <button
           key={o.value}
@@ -115,7 +115,7 @@ export function Segmented<T extends string>({
           aria-checked={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] transition-colors',
+            'inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12.5px] transition-colors',
             o.value === value
               ? 'bg-surface font-medium text-ink shadow-[0_1px_2px_rgb(0_0_0/0.12)]'
               : 'text-ink-3 hover:text-ink',
