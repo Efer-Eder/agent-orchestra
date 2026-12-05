@@ -33,7 +33,7 @@ writeFileSync(
   demoIndex,
   demoHtml
     .replace('</head>', `${metas}\n  </head>`)
-    .replace('</body>', '  <script src="/ponto.js?v=14" data-companion></script>\n  </body>'),
+    .replace('</body>', '  <script src="/ponto.js?v=15" data-companion></script>\n  </body>'),
 );
 for (const file of ['index.html', 'aluminio.css', 'aluminio.js']) {
   cpSync(join(root, 'site', file), join(target, file));
