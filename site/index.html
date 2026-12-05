@@ -786,7 +786,7 @@
         data-ponto-title="Agent Orchestra"
         data-ponto-hint="Comece pela demo no navegador."
         data-ponto-mood="happy"
-        data-ponto-tip="Quer ver o fluxo funcionando? A demo roda no navegador, sem chave e sem rede."
+        data-ponto-tip="Quer ver o fluxo funcionando? A demo roda no navegador e, por padrão, sem chave e sem rede."
       >
         <div class="badges">
           <span class="chip glass">open source · MIT</span>
@@ -803,7 +803,7 @@
           <a
             class="btn btn-lg btn-filled glass"
             href="./demo/"
-            data-ponto="Abre a demo web do app, em modo demonstração: respostas fixas, sem chave e sem rede."
+            data-ponto="Abre a demo web do app, em modo demonstração: por padrão, respostas fixas, sem chave e sem rede."
             data-ponto-title="Demo no navegador"
             data-ponto-hint="Aprove ou rejeite o plano e eu comento."
             data-ponto-mood="curious"
@@ -1463,7 +1463,7 @@ npm test      <span class="c"># Vitest</span></pre>
         <div class="fc-head">
           <div>
             <h3>efer<span class="marca-dot">.</span>online</h3>
-            <p>Projetos open source, jogos e ferramentas, feitos e mantidos por Efer Eder.</p>
+            <p>Projetos open source, jogos e ferramentas que eu faço e mantenho.</p>
           </div>
           <div class="fc-status">
             <span class="chip glass"><span class="dot"></span>9 projetos no ar</span>
@@ -1581,11 +1581,11 @@ npm test      <span class="c"># Vitest</span></pre>
           aprovação.
         </p>
       </details>
-      <details data-ponto-faq data-ponto-keywords="como uso usar testar demo navegador">
+      <details data-ponto-faq data-ponto-keywords="como uso usar rodar experimentar demo navegador">
         <summary>Como eu uso?</summary>
         <p>
-          Para olhar, abra a demo no navegador: ela roda o fluxo inteiro em modo demonstração, sem
-          chave e sem rede. Para usar de verdade, rode o app na sua máquina com
+          Para olhar, abra a demo no navegador: ela roda o fluxo inteiro em modo demonstração, por
+          padrão sem chave e sem rede. Para usar de verdade, rode o app na sua máquina com
           <code>npm install</code> e <code>npm run dev</code>, ou o app desktop com
           <code>npm run tauri dev</code>.
         </p>
@@ -1605,9 +1605,7 @@ npm test      <span class="c"># Vitest</span></pre>
       </details>
       <details data-ponto-faq data-ponto-keywords="quem fez autor criador efer">
         <summary>Quem fez?</summary>
-        <p>
-          O projeto é feito e mantido por Efer Eder, junto com a página do projeto em efer.online.
-        </p>
+        <p>O Efer faz e mantém o projeto, junto com a página do projeto em efer.online.</p>
       </details>
       <details
         data-ponto-faq
@@ -1620,7 +1618,7 @@ npm test      <span class="c"># Vitest</span></pre>
           pasta e arquivos que mudaram. A demo do navegador não grava nada.
         </p>
       </details>
-      <details data-ponto-faq data-ponto-keywords="executa comandos sandbox terminal testes">
+      <details data-ponto-faq data-ponto-keywords="executa comandos sandbox terminal">
         <summary>Ele executa comandos no meu computador?</summary>
         <p>
           Não. Não há execução de comandos nem sandbox hoje. Isso só entra se houver isolamento
@@ -1637,24 +1635,60 @@ npm test      <span class="c"># Vitest</span></pre>
       </details>
       <details
         data-ponto-faq
-        data-ponto-keywords="provedor modelo openai ollama lm studio groq openrouter"
+        data-ponto-keywords="provedor provedores modelo modelos openai ollama lm studio groq openrouter"
       >
         <summary>Quais modelos funcionam?</summary>
         <p>
           Qualquer API compatível com OpenAI: OpenAI, OpenRouter, Groq e servidores locais como
-          Ollama e LM Studio. Há também o modo demonstração, sem rede.
+          Ollama e LM Studio. Há também o modo demonstração, sem rede, que é o padrão da demo.
         </p>
       </details>
-      <details
-        data-ponto-faq
-        data-ponto-keywords="versao alpha pronto desenvolvimento instalador release"
-      >
+      <details data-ponto-faq data-ponto-keywords="alpha pronto desenvolvimento instalador release">
         <summary>Está pronto para uso?</summary>
         <p>
           É uma versão alpha (0.1.0-alpha.1). Ainda não há instalador publicado, e a validação com
           provedores reais é por contrato, com servidor local. Veja "Limitações conhecidas" no
           README.
         </p>
+      </details>
+      <details
+        data-ponto-faq
+        data-ponto-keywords="testes testado testada cobertura vitest cargo suite"
+      >
+        <summary>Tem testes?</summary>
+        <p>
+          Tem. Conferido em 2026-12-05: 131 testes em TypeScript (Vitest, 16 arquivos) e 31 em Rust
+          (<code>cargo test</code>), todos passando. Os de provedor sobem um servidor HTTP local
+          compatível com a API; uma rodada com chave e modelo reais de cada provedor ainda não
+          existe.
+        </p>
+      </details>
+      <details
+        data-ponto-faq
+        data-ponto-keywords="sessoes sessao onde ficam guardadas salvas armazenadas localstorage historico conversas"
+      >
+        <summary>Onde ficam as minhas sessões?</summary>
+        <p>
+          No <code>localStorage</code> do navegador ou da janela do app, neste dispositivo:
+          projetos, sessões e conversas. A chave de API nunca é gravada ali. Limpar os dados do app
+          ou do site apaga tudo, porque ainda não há SQLite.
+        </p>
+      </details>
+      <details
+        data-ponto-faq
+        data-ponto-keywords="claude anthropic gemini gpt chatgpt suporta aceita compativel"
+      >
+        <summary>Funciona com o Claude?</summary>
+        <p>
+          Não direto. O app fala com APIs compatíveis com OpenAI (<code>/chat/completions</code>):
+          OpenAI, OpenRouter, Groq e servidores locais como Ollama e LM Studio. Não há conector
+          próprio para a API da Anthropic; só dá para usar o Claude por um serviço que ofereça esse
+          formato, e isso não foi testado.
+        </p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="qual versao versao atual numero numeracao">
+        <summary>Qual é a versão?</summary>
+        <p>0.1.0-alpha.1. É alpha: ainda não há instalador publicado.</p>
       </details>
       <details data-ponto-faq data-ponto-keywords="sistema windows mac linux plataforma">
         <summary>Roda em quais sistemas?</summary>
@@ -1954,6 +1988,6 @@ npm test      <span class="c"># Vitest</span></pre>
           });
       })();
     </script>
-    <script src="/ponto.js?v=12" data-companion></script>
+    <script src="/ponto.js?v=13" data-companion></script>
   </body>
 </html>

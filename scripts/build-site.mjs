@@ -27,13 +27,13 @@ if (!demoHtml.includes('</body>')) throw new Error('demo index.html sem </body>'
 const metas = [
   '  <meta name="ponto-pagina" content="Demo do Agent Orchestra" />',
   '  <link rel="stylesheet" href="./ponto-tema.css" />',
-  '  <meta name="ponto-ola" content="Esta é a demo: tudo roda no seu navegador, com respostas fixas. Aprove ou rejeite o plano e eu comento." />',
+  '  <meta name="ponto-ola" content="Esta é a demo: roda no seu navegador, por padrão com respostas fixas e sem rede. Se você configurar um provedor com a sua chave, a chamada vai direto do navegador a ele. Aprove ou rejeite o plano e eu comento." />',
 ].join('\n');
 writeFileSync(
   demoIndex,
   demoHtml
     .replace('</head>', `${metas}\n  </head>`)
-    .replace('</body>', '  <script src="/ponto.js?v=12" data-companion></script>\n  </body>'),
+    .replace('</body>', '  <script src="/ponto.js?v=13" data-companion></script>\n  </body>'),
 );
 for (const file of ['index.html', 'aluminio.css', 'aluminio.js']) {
   cpSync(join(root, 'site', file), join(target, file));
