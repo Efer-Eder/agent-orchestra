@@ -107,7 +107,8 @@ kbd,
   outline: 2px solid var(--blue, #0066cc);
   outline-offset: 3px;
 }
-.skip {
+.skip,
+.skip.glass {
   position: absolute;
   left: -999px;
   top: 8px;
