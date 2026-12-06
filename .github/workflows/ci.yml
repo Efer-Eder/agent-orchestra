@@ -35,7 +35,8 @@ jobs:
       - name: Página pública sem comentários
         shell: bash
         run: |
-          if grep -nE '<!--|/\*|^[[:space:]]*//' site/index.html; then
+          # The only allowed marker is the shared-footer SSI include, which Nginx replaces before sending.
+          if grep -vxE '[[:space:]]*<!--# include virtual="/partes/rodape\.html" -->' site/index.html | grep -nE '<!--|/\*|^[[:space:]]*//'; then
             echo '::error::Comment in site/index.html: the page is served as is and would show up in the browser inspector.'
             exit 1
           fi
